@@ -2,7 +2,8 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "../../db/schema";
 import { ensureNeonSuperuser, syncLoginPassword } from "@/lib/auth/accounts";
-import { builtInAccessRoles } from "@/lib/auth/access-roles";
+import { allPageGrants } from "@/lib/auth/pages";
+import { builtInAccessRoles, fullOfficeSlugs } from "@/lib/auth/access-roles";
 import { nextPublicCode } from "@/lib/records/public-code";
 import { hashPassword } from "./passwords";
 
@@ -36,6 +37,77 @@ async function prepareAccessRoles(database: PostgresJsDatabase<typeof schema>) {
     if (!existing) {
       await database.insert(schema.accessRoles).values({ name: role.name, slug: role.slug, pages: [...role.pages], level: role.level, builtIn: true });
     }
+  }
+  await introduceVehicleAccess(database);
+  await keepFullOffice(database);
+}
+
+async function introduceVehicleAccess(database: PostgresJsDatabase<typeof schema>) {
+  await database.execute(sql`
+    CREATE TABLE IF NOT EXISTS schema_seeds (
+      id text PRIMARY KEY
+    )
+  `);
+  await database.execute(sql`
+    CREATE TABLE IF NOT EXISTS vehicles (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      name text NOT NULL,
+      registration text NOT NULL DEFAULT '',
+      kind text NOT NULL DEFAULT '',
+      make text NOT NULL DEFAULT '',
+      model text NOT NULL DEFAULT '',
+      hourly_rate numeric(14, 2) NOT NULL DEFAULT 0,
+      notes text NOT NULL DEFAULT '',
+      created_at timestamptz NOT NULL DEFAULT now(),
+      deleted_at timestamptz
+    )
+  `);
+  await database.execute(sql`
+    CREATE TABLE IF NOT EXISTS vehicle_drivers (
+      vehicle_id uuid NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+      staff_id uuid NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+      PRIMARY KEY (vehicle_id, staff_id)
+    )
+  `);
+  await database.execute(sql`
+    CREATE INDEX IF NOT EXISTS vehicle_drivers_staff_idx ON vehicle_drivers (staff_id)
+  `);
+  const seeded = await database.execute<{ id: string }>(sql`SELECT id FROM schema_seeds WHERE id = 'vehicles-menu'`);
+  if (seeded.length > 0) return;
+  const roles = await database
+    .select({ id: schema.accessRoles.id, slug: schema.accessRoles.slug, pages: schema.accessRoles.pages })
+    .from(schema.accessRoles)
+    .where(isNull(schema.accessRoles.deletedAt));
+  for (const role of roles) {
+    const pages = new Set(role.pages ?? []);
+    if (role.slug === "super-admin" || role.slug === "admin" || role.slug === "owner") {
+      pages.add("vehicles");
+      pages.add("vehicles.create");
+      pages.add("equipment.create");
+    }
+    if (role.slug === "driver") pages.add("vehicles");
+    if (pages.has("equipment")) pages.add("equipment.create");
+    const next = [...pages];
+    const current = role.pages ?? [];
+    if (next.length === current.length && next.every((page) => current.includes(page))) continue;
+    await database.update(schema.accessRoles).set({ pages: next }).where(eq(schema.accessRoles.id, role.id));
+    await database.update(schema.staff).set({ pageAccess: next }).where(eq(schema.staff.accessRoleId, role.id));
+  }
+  await database.execute(sql`INSERT INTO schema_seeds (id) VALUES ('vehicles-menu') ON CONFLICT (id) DO NOTHING`);
+}
+
+async function keepFullOffice(database: PostgresJsDatabase<typeof schema>) {
+  const full = [...allPageGrants];
+  const roles = await database
+    .select({ id: schema.accessRoles.id, slug: schema.accessRoles.slug, pages: schema.accessRoles.pages })
+    .from(schema.accessRoles)
+    .where(isNull(schema.accessRoles.deletedAt));
+  for (const role of roles) {
+    if (!fullOfficeSlugs.has(role.slug)) continue;
+    const current = role.pages ?? [];
+    if (full.length === current.length && full.every((page) => current.includes(page))) continue;
+    await database.update(schema.accessRoles).set({ pages: full }).where(eq(schema.accessRoles.id, role.id));
+    await database.update(schema.staff).set({ pageAccess: full }).where(eq(schema.staff.accessRoleId, role.id));
   }
 }
 

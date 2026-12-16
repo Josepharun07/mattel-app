@@ -2,21 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Boxes,
   CalendarCheck,
   CalendarDays,
+  Car,
   FileText,
   HardHat,
   LayoutDashboard,
   LogOut,
+  Menu,
   Landmark,
   FolderKanban,
   Contact,
   PanelLeft,
   RotateCcw,
   Settings2,
+  ShieldCheck,
   Stamp,
   Truck,
   Users,
@@ -35,8 +38,6 @@ import { seesPage } from "@/lib/auth/pages";
 import type { RaBill } from "@/lib/site/book";
 import { noteNavigation, recallScroll, rememberScroll } from "@/lib/navigation/page-memory";
 import { cn } from "@/lib/utils";
-import { useWorkspace } from "@/lib/workspace/store";
-
 const groups: { label: string; links: { href: string; label: string; icon: LucideIcon; page: string }[] }[] = [
   {
     label: "Work",
@@ -53,6 +54,7 @@ const groups: { label: string; links: { href: string; label: string; icon: Lucid
       { href: "/subcontracts", label: "Subcontracts", icon: Users, page: "subcontracts" },
       { href: "/resort-rental", label: "Resort", icon: Landmark, page: "resort" },
       { href: "/equipment", label: "Equipment", icon: Truck, page: "equipment" },
+      { href: "/vehicles", label: "Vehicles", icon: Car, page: "vehicles" },
     ],
   },
   {
@@ -63,6 +65,7 @@ const groups: { label: string; links: { href: string; label: string; icon: Lucid
     label: "Administration",
     links: [
       { href: "/approvals", label: "Approvals", icon: Stamp, page: "approvals" },
+      { href: "/roles", label: "Roles and access", icon: ShieldCheck, page: "roles" },
     ],
   },
   {
@@ -119,9 +122,7 @@ function NavLinks({ collapsed, pathname, session }: { collapsed: boolean; pathna
     <>
       {visible.map((group) => (
         <div key={group.label} className="flex flex-col gap-1">
-          {collapsed ? null : (
-            <p className="px-2.5 pt-2 pb-1 text-xs text-white/40">{group.label}</p>
-          )}
+          <p className={cn("px-2.5 pt-2 pb-1 text-xs text-white/40", collapsed && "lg:hidden")}>{group.label}</p>
           {group.links.map((link) => {
             const active = isActive(pathname, link.href);
             const Icon = link.icon;
@@ -131,13 +132,13 @@ function NavLinks({ collapsed, pathname, session }: { collapsed: boolean; pathna
                 href={link.href}
                 title={link.label}
                 className={cn(
-                  "flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-white/75 hover:bg-white/8 hover:text-white",
-                  collapsed && "justify-center px-0",
+                  "flex h-11 items-center gap-2.5 rounded-md px-2.5 text-sm text-white/75 hover:bg-white/8 hover:text-white lg:h-9",
+                  collapsed && "lg:justify-center lg:px-0",
                   active && "bg-white/8 text-white shadow-[inset_2px_0_0_var(--gold)]",
                 )}
               >
                 <Icon className="size-4 shrink-0" />
-                <span className={cn("truncate", collapsed && "sr-only")}>{link.label}</span>
+                <span className={cn("truncate", collapsed && "lg:sr-only")}>{link.label}</span>
               </Link>
             );
           })}
@@ -172,7 +173,10 @@ function OfficeShell({
 }) {
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
-  const workspace = useWorkspace();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
   useEffect(() => {
     noteNavigation(pathname);
     const top = recallScroll(pathname);
@@ -183,11 +187,6 @@ function OfficeShell({
     window.addEventListener("scroll", save, { passive: true });
     return () => window.removeEventListener("scroll", save);
   }, [pathname]);
-  useEffect(() => {
-    if (session.kind === "staff" && session.role && session.role !== workspace.role) {
-      workspace.setRole(session.role);
-    }
-  }, [session, workspace, workspace.role, workspace.setRole]);
   const confirm = useConfirm();
   async function signOut() {
     const accepted = await confirm({ title: "Sign out?", detail: "This ends the session on this browser." });
@@ -219,11 +218,30 @@ function OfficeShell({
   }
 
   return (
-    <div className="flex min-h-full flex-1">
+    <div className="flex min-h-full flex-1 flex-col lg:flex-row">
+      <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground lg:hidden">
+        <button
+          type="button"
+          className="inline-flex size-11 items-center justify-center rounded-md text-white"
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+        >
+          <Menu className="size-5" />
+        </button>
+        <Link href="/" className="flex min-w-0 items-center gap-2" title="Mattel Infrastructures">
+          <BrandLogo className="h-8 w-auto shrink-0 object-contain brightness-0 invert" />
+          <span className="truncate font-serif text-lg leading-none text-white">Mattel</span>
+        </Link>
+      </header>
+      {menuOpen ? (
+        <button type="button" className="fixed inset-0 z-40 bg-[#11174a]/50 lg:hidden" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
+      ) : null}
       <aside
         className={cn(
-          "no-print sticky top-0 flex h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground",
-          collapsed ? "w-12" : "w-56",
+          "no-print fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[85vw] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform lg:sticky lg:z-auto lg:max-w-none lg:translate-x-0",
+          menuOpen ? "translate-x-0" : "-translate-x-full",
+          collapsed ? "lg:w-12" : "lg:w-56",
         )}
       >
         <div className={cn("flex items-center px-4", collapsed ? "h-16 justify-center px-1" : "h-20")}>
@@ -246,14 +264,14 @@ function OfficeShell({
             type="button"
             onClick={toggle}
             className={cn(
-              "inline-flex h-9 shrink-0 items-center justify-center rounded-md text-white/70 hover:bg-white/8 hover:text-white",
-              collapsed ? "size-8" : "w-full justify-start gap-2 px-2",
+              "hidden h-9 shrink-0 items-center justify-center rounded-md text-white/70 hover:bg-white/8 hover:text-white lg:inline-flex",
+              collapsed ? "lg:size-8" : "lg:w-full lg:justify-start lg:gap-2 lg:px-2",
             )}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Expand menu" : "Collapse menu"}
           >
             <PanelLeft className="size-4 shrink-0" />
-            {collapsed ? null : <span className="text-sm">Collapse</span>}
+            {collapsed ? null : <span className="text-sm lg:inline">Collapse</span>}
           </button>
           <Link
             href={session.staffId ? `/staff/${session.staffId}` : "/staff"}
@@ -261,32 +279,35 @@ function OfficeShell({
             aria-label={session.name}
             className={cn(
               "inline-flex h-9 items-center rounded-md text-white/80 hover:bg-white/8 hover:text-white",
-              collapsed ? "size-8 justify-center" : "w-full justify-start gap-2 px-1",
+              "h-11 w-full justify-start gap-2 px-1 lg:h-9",
+              collapsed && "lg:size-8 lg:justify-center lg:px-0",
             )}
           >
             <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] text-xs text-white">
               {(session.name.trim()[0] ?? "M").toUpperCase()}
             </span>
-            {collapsed ? null : <span className="min-w-0 truncate text-sm">{session.name}</span>}
+            <span className={cn("min-w-0 truncate text-sm", collapsed && "lg:hidden")}>{session.name}</span>
           </Link>
           <button
             type="button"
             onClick={() => void signOut()}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-md px-2 text-sm text-white/70 hover:bg-white/8 hover:text-white",
-              collapsed && "size-8 justify-center px-0",
+              "inline-flex h-11 w-full items-center gap-2 rounded-md px-2 text-sm text-white/70 hover:bg-white/8 hover:text-white lg:h-9",
+              collapsed && "lg:size-8 lg:justify-center lg:px-0",
             )}
             aria-label="Sign out"
           >
             <LogOut className="size-4 shrink-0" />
-            {collapsed ? null : <span>Sign out</span>}
+            <span className={cn(collapsed && "lg:hidden")}>Sign out</span>
           </button>
         </div>
       </aside>
       <SettingsSectionProvider>
-        {pathname === "/settings" ? <SettingsRail pages={session.pages} /> : null}
-        <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-          <main className="min-w-0 flex-1">{children}</main>
+        <div className="flex min-w-0 flex-1 flex-col lg:flex-row">
+          {pathname === "/settings" ? <SettingsRail pages={session.pages} /> : null}
+          <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
+            <main className="min-w-0 flex-1">{children}</main>
+          </div>
         </div>
       </SettingsSectionProvider>
     </div>

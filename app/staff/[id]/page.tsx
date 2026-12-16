@@ -8,6 +8,8 @@ import { getEmployeeForProfile } from "@/controllers/staff";
 import { listAccessRoles } from "@/models/access-roles";
 import { StaffEditor } from "@/views/staff/staff-editor";
 import { getCurrentSession } from "@/lib/auth/current";
+import { seesPage } from "@/lib/auth/pages";
+import { assignedVehicles } from "@/controllers/vehicles";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -29,12 +31,15 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
   }
   const admin = session?.role === "OWNER" || session?.role === "SUPER_ADMIN";
   const self = session?.staffId === id;
-  const [pending, roles, notes, records] = await Promise.all([
+  const [pending, roles, notes, records, vehicles] = await Promise.all([
     pendingProfileRequest(id),
     listAccessRoles(),
     getRecordNotes("staff", id),
     listSubjectEntries("staff", id),
+    assignedVehicles(id),
   ]);
+  const role = roles.find((item) => item.id === person.accessRoleId);
+  const showVehicles = role?.pages.includes("vehicles") || vehicles.length > 0;
   return (
     <StaffEditor
       directory={profile.directory}
@@ -47,6 +52,8 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
       accessRoles={roles}
       notes={notes}
       records={records}
+      vehicles={showVehicles ? vehicles : null}
+      canOpenVehicles={seesPage(session?.pages ?? [], "vehicles")}
     />
   );
 }

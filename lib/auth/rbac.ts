@@ -16,6 +16,9 @@ export const permissions = [
   "rentals.write",
   "site.read",
   "site.write",
+  "equipment.write",
+  "vehicles.read",
+  "vehicles.write",
   "settings.read",
   "staff.read",
   "invoices.read",
@@ -55,6 +58,9 @@ const grants: Record<Permission, AccessRole[]> = {
   "rentals.write": office,
   "site.read": office,
   "site.write": office,
+  "equipment.write": office,
+  "vehicles.read": office,
+  "vehicles.write": office,
   "settings.read": office,
   "staff.read": office,
   "invoices.read": office,
@@ -99,6 +105,7 @@ const routePermissions: { prefix: string; permission: Permission }[] = [
   { prefix: "/calendar", permission: "calendar.read" },
   { prefix: "/clients", permission: "clients.read" },
   { prefix: "/equipment", permission: "site.read" },
+  { prefix: "/vehicles", permission: "vehicles.read" },
   { prefix: "/", permission: "dashboard.view" },
 ];
 

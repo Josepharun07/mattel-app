@@ -1,0 +1,1 @@
+ALTER TABLE app_users ADD COLUMN IF NOT EXISTS accent_id text NOT NULL DEFAULT 'navy';

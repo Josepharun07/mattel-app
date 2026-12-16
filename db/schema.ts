@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   date,
+  index,
   integer,
   jsonb,
   numeric,
@@ -827,6 +828,32 @@ export const paymentRequests = pgTable("payment_requests", {
   requestedBy: text("requested_by").notNull().default(""),
   status: text("status").notNull(),
 });
+
+export const vehicles = pgTable("vehicles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  registration: text("registration").notNull().default(""),
+  kind: text("kind").notNull().default(""),
+  make: text("make").notNull().default(""),
+  model: text("model").notNull().default(""),
+  hourlyRate: numeric("hourly_rate", money).notNull().default("0"),
+  notes: text("notes").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+});
+
+export const vehicleDrivers = pgTable(
+  "vehicle_drivers",
+  {
+    vehicleId: uuid("vehicle_id")
+      .notNull()
+      .references(() => vehicles.id, { onDelete: "cascade" }),
+    staffId: uuid("staff_id")
+      .notNull()
+      .references(() => staff.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.vehicleId, table.staffId] }), index("vehicle_drivers_staff_idx").on(table.staffId)],
+);
 
 export const auditLogs = pgTable("audit_logs", {
   id: uuid("id").primaryKey().defaultRandom(),

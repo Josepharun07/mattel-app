@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { permissionForPath, roleAllows } from "@/lib/auth/rbac";
+import { isAccessRole } from "@/lib/settings/appearance";
 
 describe("role access", () => {
   it("keeps the current office for the owner and the super admin", () => {
@@ -21,6 +22,13 @@ describe("role access", () => {
     expect(permissionForPath("/roles/abc")).toBe("roles.manage");
     expect(permissionForPath("/payroll/settlements")).toBe("payroll.read");
     expect(permissionForPath("/calendar")).toBe("calendar.read");
+    expect(permissionForPath("/vehicles")).toBe("vehicles.read");
+    expect(permissionForPath("/vehicles/abc")).toBe("vehicles.read");
     expect(permissionForPath("/")).toBe("dashboard.view");
+  });
+
+  it("recognises legacy login access roles", () => {
+    expect(isAccessRole("OWNER")).toBe(true);
+    expect(isAccessRole("CUSTOM")).toBe(false);
   });
 });

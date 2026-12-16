@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { DatabaseStatus } from "@/controllers/database";
 import { Card, CardContent } from "@/views/ui/card";
 import { useSettingsSection } from "@/views/settings/settings-rail";
-import { AppearancePanel } from "@/views/settings/appearance-panel";
 import { DatabasePanel } from "@/views/settings/database-panel";
 import { BankDetailsForm } from "@/views/settings/bank-details-form";
 import { BrandingUploader } from "@/views/settings/branding-uploader";
@@ -14,7 +13,7 @@ import { UnitsManager } from "@/views/settings/units-manager";
 import type { SystemSettingsView } from "@/lib/settings/profile";
 import { useWorkspace } from "@/lib/workspace/store";
 
-const sectionIds = ["profile", "bank", "branding", "units", "defaults", "appearance", "database"] as const;
+const sectionIds = ["profile", "bank", "branding", "units", "defaults", "database"] as const;
 
 export function SettingsDesk({
   initial,
@@ -89,7 +88,6 @@ export function SettingsDesk({
             onSaved={(values) => save(values)}
           />
         ) : null}
-        {currentTab === "appearance" ? <AppearancePanel /> : null}
         {currentTab === "database" ? <DatabasePanel initial={database} /> : null}
         </CardContent>
       </Card>

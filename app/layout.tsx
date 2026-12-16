@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Sans, Source_Serif_4 } from "next/font/google";
 import { SignIn } from "@/views/auth/sign-in";
-import { AccentRoot } from "@/views/shell/accent-root";
 import { AppShell } from "@/views/shell/AppShell";
 import { getPortalData } from "@/controllers/operations";
 import { getCurrentSession } from "@/lib/auth/current";
@@ -49,11 +48,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-canvas text-foreground">
         {session ? (
           <WorkspaceProvider>
-            <AccentRoot>
-              <AppShell session={session} portal={portal}>
-                {children}
-              </AppShell>
-            </AccentRoot>
+            <AppShell session={session} portal={portal}>
+              {children}
+            </AppShell>
           </WorkspaceProvider>
         ) : (
           <SignIn />

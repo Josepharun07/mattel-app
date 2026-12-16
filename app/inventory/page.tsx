@@ -16,7 +16,7 @@ export default async function InventoryPage() {
     <PageFrame
       eyebrow="Warehouse"
       title="Inventory catalog"
-      description="Materials at or below the safety threshold are flagged. Invoice issue deducts linked catalog stock."
+      description="Materials at or below the safety threshold are flagged. A line typed on an invoice, with no project entry behind it, records that entry and deducts stock."
       width="wide"
     >
       <InventoryDesk initialItems={items} />

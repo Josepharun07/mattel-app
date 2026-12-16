@@ -32,7 +32,7 @@ export function OperationsHome({
           <span className="block h-px w-12 bg-[var(--gold)]" />
           <p className="max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">Work, money, and people that need a look today.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
           <Button asChild variant="outline" size="sm">
             <Link href="/approvals">
               Approvals

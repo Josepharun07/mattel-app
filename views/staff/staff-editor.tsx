@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { requestProfileUpdate, reviewProfileUpdate } from "@/controllers/account-controls";
 import { saveStaffAction } from "@/controllers/staff";
 import type { AccessRoleRow } from "@/models/access-roles";
+import type { VehicleRecord } from "@/models/vehicles";
+import { formatInr } from "@/lib/money";
 import { PageFrame } from "@/views/shell/page-frame";
 import { useConfirm } from "@/views/shell/confirm";
 import { useToast } from "@/views/shell/toast";
@@ -63,6 +65,8 @@ export function StaffEditor({
   accessRoles,
   notes = { notes: [], canHide: false, grant: null },
   records = { entries: [], advanceBalance: 0 },
+  vehicles = null,
+  canOpenVehicles = false,
 }: {
   directory: StaffDirectory;
   role: AccessRole;
@@ -74,6 +78,8 @@ export function StaffEditor({
   accessRoles: Pick<AccessRoleRow, "id" | "name" | "slug">[];
   notes?: { notes: RecordNote[]; canHide: boolean; grant: { userId: string; enabled: boolean } | null };
   records?: { entries: ActivityRecord[]; advanceBalance: number };
+  vehicles?: VehicleRecord[] | null;
+  canOpenVehicles?: boolean;
 }) {
   const confirm = useConfirm();
   const toast = useToast();
@@ -220,6 +226,29 @@ export function StaffEditor({
             </label>
           ) : null}
         </div>
+      ) : null}
+      {vehicles ? (
+        <Card>
+          <CardHeader><CardTitle>Vehicles</CardTitle></CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {vehicles.length === 0 ? <p className="text-muted-foreground">No vehicle is selected for this employee yet.</p> : null}
+            {vehicles.map((vehicle) => {
+              const details = [vehicle.registration, vehicle.kind, [vehicle.make, vehicle.model].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
+              const body = (
+                <>
+                  <p className="font-medium">{vehicle.name}</p>
+                  <p className="text-muted-foreground">{details || "No details yet"} · {formatInr(vehicle.hourlyRate)} / hour</p>
+                  {vehicle.notes ? <p>{vehicle.notes}</p> : null}
+                </>
+              );
+              return canOpenVehicles ? (
+                <Link key={vehicle.id} href={`/vehicles/${vehicle.id}`} className="block rounded-lg border p-3 hover:bg-secondary">{body}</Link>
+              ) : (
+                <div key={vehicle.id} className="rounded-lg border p-3">{body}</div>
+              );
+            })}
+          </CardContent>
+        </Card>
       ) : null}
       {person ? (
         <EntryLog subjectType="staff" subjectId={person.id} entries={records.entries} advanceBalance={records.advanceBalance} />

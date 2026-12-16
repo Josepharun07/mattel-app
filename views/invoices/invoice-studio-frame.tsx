@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { BackButton } from "@/views/shell/back-button";
 import { Button } from "@/views/ui/button";
 import { usePageState } from "@/lib/navigation/page-memory";
@@ -15,6 +15,11 @@ export function InvoiceStudioFrame({
   preview: ReactNode;
 }) {
   const [open, setOpen] = usePageState("invoice-preview-open", true);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 1279px)").matches) {
+      setOpen(false);
+    }
+  }, [setOpen]);
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-col gap-4 px-4 py-5 lg:px-6">

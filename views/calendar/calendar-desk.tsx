@@ -222,7 +222,8 @@ export function CalendarDesk({
             </select>
           </label>
         </aside>
-        <section className="min-w-0 overflow-hidden rounded-xl border bg-card">
+        <section className="min-w-0 overflow-x-auto rounded-xl border bg-card">
+          <div className="min-w-[40rem]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
             <div className="flex items-center gap-2">
               <h2 className="font-serif text-3xl font-normal tracking-tight">{label}</h2>
@@ -284,6 +285,7 @@ export function CalendarDesk({
                 </div>
               );
             })}
+          </div>
           </div>
         </section>
       </div>

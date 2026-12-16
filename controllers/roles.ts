@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { accessRoles, appUsers, staff } from "@/db/schema";
 import { allowed } from "@/lib/auth/access";
-import { cleanRolePages, legacyAccountRole, loginAccessRole } from "@/lib/auth/access-roles";
+import { legacyAccountRole, loginAccessRole, pagesForRole } from "@/lib/auth/access-roles";
 import { getCurrentSession } from "@/lib/auth/current";
 import { canAssignLevel, canEditEmployeeAccess } from "@/lib/auth/hierarchy";
 import { findAccessRole, listAccessRoles } from "@/models/access-roles";
@@ -44,27 +44,34 @@ export async function createAccessRole(name: string) {
   return { ok: true as const, id: created.id, message: "Role created." };
 }
 
-export async function saveAccessRole(id: string, name: string, pages: string[]) {
-  if (!(await allowed("roles.manage"))) return { ok: false as const, message: "You do not have access to this.", name: "", pages: [] as string[] };
+export async function saveAccessRole(id: string, name: string, pages: string[], level: number) {
+  const session = await getCurrentSession();
+  const empty = { ok: false as const, message: "You do not have access to this.", name: "", pages: [] as string[], level: 0 };
+  if (!session || !(await allowed("roles.manage"))) return empty;
   const label = name.trim();
-  if (!label) return { ok: false as const, message: "Enter a role name.", name: "", pages: [] as string[] };
+  if (!label) return { ...empty, message: "Enter a role name." };
   const role = await findAccessRole(id);
-  if (!role) return { ok: false as const, message: "That role was not found.", name: "", pages: [] as string[] };
+  if (!role) return { ...empty, message: "That role was not found." };
+  const superAdmin = session.role === "SUPER_ADMIN";
+  if (role.slug === "super-admin" && !superAdmin) return { ...empty, message: "Only a super admin can change the super admin role.", name: role.name, pages: role.pages, level: role.level };
+  if (!superAdmin && role.level >= session.level) return { ...empty, message: "You cannot change a role at or above your level.", name: role.name, pages: role.pages, level: role.level };
+  const nextLevel = role.slug === "super-admin" ? 100 : level;
+  if (!canAssignLevel(session.level, superAdmin, nextLevel)) return { ...empty, message: "Choose a level below your own.", name: role.name, pages: role.pages, level: role.level };
   const [clash] = await db
     .select({ id: accessRoles.id })
     .from(accessRoles)
     .where(and(isNull(accessRoles.deletedAt), sql`lower(${accessRoles.name}) = ${label.toLowerCase()}`))
     .limit(1);
-  if (clash && clash.id !== id) return { ok: false as const, message: "That role already exists.", name: role.name, pages: role.pages };
-  const next = cleanRolePages(pages);
+  if (clash && clash.id !== id) return { ...empty, message: "That role already exists.", name: role.name, pages: role.pages, level: role.level };
+  const next = pagesForRole(role.slug, pages);
   await db.transaction(async (tx) => {
-    await tx.update(accessRoles).set({ name: label, pages: next }).where(eq(accessRoles.id, id));
+    await tx.update(accessRoles).set({ name: label, pages: next, level: nextLevel }).where(eq(accessRoles.id, id));
     await tx.update(staff).set({ role: label, pageAccess: next }).where(eq(staff.accessRoleId, id));
   });
   revalidatePath("/roles");
   revalidatePath(`/roles/${id}`);
   revalidatePath("/staff");
-  return { ok: true as const, message: "Role saved.", name: label, pages: next };
+  return { ok: true as const, message: "Role saved.", name: label, pages: next, level: nextLevel };
 }
 
 export async function deleteAccessRole(id: string) {
@@ -106,7 +113,7 @@ export async function saveEmployeeAccess(input: z.infer<typeof employeeAccessInp
   if (!canAssignLevel(session.level, superAdmin, data.level)) {
     return { ok: false as const, message: "Choose a level below your own." };
   }
-  const pages = cleanRolePages(data.pages);
+  let pages = pagesForRole("custom", data.pages);
   let roleId = "";
   let slug = "";
   let name = "";
@@ -137,6 +144,7 @@ export async function saveEmployeeAccess(input: z.infer<typeof employeeAccessInp
     }
     slug = role.slug;
     name = role.name;
+    pages = pagesForRole(slug, data.pages);
     const nextLevel = slug === "super-admin" ? 100 : data.level;
     await db.update(accessRoles).set({ pages, level: nextLevel }).where(eq(accessRoles.id, role.id));
     await db.update(staff).set({ role: name, pageAccess: pages }).where(eq(staff.accessRoleId, role.id));

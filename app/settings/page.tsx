@@ -20,7 +20,7 @@ export default async function SettingsPage() {
     <PageFrame
       eyebrow="System"
       title="Settings"
-      description="Company profile, the operating account, branding, measurement units, invoice defaults, the personal app colour, the database connection, and sign out."
+      description="Company profile, the operating account, branding, measurement units, invoice defaults, the database connection, and sign out."
       width="wide"
     >
       <SettingsDesk initial={settings} database={database} pages={session?.pages ?? []} />

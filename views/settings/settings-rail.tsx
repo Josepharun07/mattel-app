@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { usePageState } from "@/lib/navigation/page-memory";
-import { Building2, CreditCard, Database, FileSignature, Palette, Settings, Sliders, type LucideIcon } from "lucide-react";
+import { Building2, CreditCard, Database, FileSignature, Settings, Sliders, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const settingsSections: { id: SettingsSectionId; label: string; icon: LucideIcon }[] = [
@@ -11,11 +11,10 @@ export const settingsSections: { id: SettingsSectionId; label: string; icon: Luc
   { id: "branding", label: "Branding & Assets", icon: FileSignature },
   { id: "units", label: "Measurement Units", icon: Sliders },
   { id: "defaults", label: "Invoice Defaults", icon: Settings },
-  { id: "appearance", label: "App Settings", icon: Palette },
   { id: "database", label: "Database", icon: Database },
 ];
 
-export type SettingsSectionId = "profile" | "bank" | "branding" | "units" | "defaults" | "appearance" | "database";
+export type SettingsSectionId = "profile" | "bank" | "branding" | "units" | "defaults" | "database";
 
 const SettingsSectionContext = createContext<{
   section: SettingsSectionId;
@@ -41,9 +40,9 @@ export function SettingsRail({ pages }: { pages: "all" | string[] }) {
   const current = visible.some((item) => item.id === section) ? section : visible[0]?.id;
 
   return (
-    <aside className="no-print sticky top-0 flex h-dvh w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-2 py-3 text-sidebar-foreground">
-      <p className="px-2.5 pb-2 text-xs text-white/40">Settings</p>
-      <nav className="flex flex-col gap-1">
+    <aside className="no-print border-b border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-56 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 lg:px-2 lg:py-3">
+      <p className="hidden px-2.5 pb-2 text-xs text-white/40 lg:block">Settings</p>
+      <nav className="flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col lg:overflow-visible lg:px-0 lg:py-0">
         {visible.map((item) => {
           const Icon = item.icon;
           const active = current === item.id;
@@ -52,8 +51,8 @@ export function SettingsRail({ pages }: { pages: "all" | string[] }) {
               key={item.id}
               type="button"
               className={cn(
-                "flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-left text-sm text-white/75 hover:bg-white/8 hover:text-white",
-                active && "bg-white/8 text-white shadow-[inset_2px_0_0_var(--gold)]",
+                "flex h-11 shrink-0 items-center gap-2 rounded-md px-3 text-left text-sm whitespace-nowrap text-white/75 hover:bg-white/8 hover:text-white lg:h-9 lg:w-full lg:px-2.5",
+                active && "bg-white/8 text-white shadow-[inset_0_-2px_0_var(--gold)] lg:shadow-[inset_2px_0_0_var(--gold)]",
               )}
               aria-current={active ? "page" : undefined}
               onClick={() => setSection(item.id)}

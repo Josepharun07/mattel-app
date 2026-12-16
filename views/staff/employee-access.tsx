@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { setCalendarSeeAll } from "@/controllers/calendar";
 import { saveEmployeeAccess } from "@/controllers/roles";
 import { rolePageGroups } from "@/lib/auth/access-roles";
+import { leavePage } from "@/lib/navigation/page-memory";
 import { PageFrame } from "@/views/shell/page-frame";
 import { useToast } from "@/views/shell/toast";
 import { Button } from "@/views/ui/button";
@@ -33,6 +34,7 @@ export function EmployeeAccess({
   calendar: { seeAll: boolean; locked: boolean; canChange: boolean } | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const toast = useToast();
   const ordered = useMemo(() => [...roles].sort((left, right) => right.level - left.level || left.name.localeCompare(right.name)), [roles]);
   const starting = ordered.find((role) => role.id === roleId) ?? ordered[0];
@@ -88,9 +90,7 @@ export function EmployeeAccess({
     setSaving(false);
     toast(result.message, result.ok);
     if (result.ok) {
-      setCreating(false);
-      if (result.roleId) setSelectedId(result.roleId);
-      router.refresh();
+      router.push(leavePage(pathname) ?? `/staff/${staffId}`);
     }
   }
 

@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { accessRoles, appSessions, appUsers, staff } from "@/db/schema";
+import { accessRoles, appSessions, appUsers, staff, vehicleDrivers, vehicles } from "@/db/schema";
+import { pagesForVehicleAccess } from "@/lib/auth/pages";
 import { auth } from "@/lib/auth/server";
 import { attachStaffProfile, ensureAccessRoles } from "@/lib/auth/ensure-admin";
 import type { AccessRole } from "@/lib/settings/appearance";
@@ -69,6 +70,15 @@ export async function getCurrentSession(): Promise<CurrentSession | null> {
           .limit(1);
         pages = person?.pages ?? [];
         level = person?.level ?? 0;
+        if (pages !== "all" && !pages.includes("vehicles")) {
+          const [assigned] = await db
+            .select({ id: vehicleDrivers.staffId })
+            .from(vehicleDrivers)
+            .innerJoin(vehicles, eq(vehicles.id, vehicleDrivers.vehicleId))
+            .where(and(eq(vehicleDrivers.staffId, staffId), isNull(vehicles.deletedAt)))
+            .limit(1);
+          pages = pagesForVehicleAccess(pages, Boolean(assigned));
+        }
       } catch (error) {
         console.error("Role pages were not loaded.", error);
         if (role === "OWNER" || role === "SUPER_ADMIN") pages = "all";

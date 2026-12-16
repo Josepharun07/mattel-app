@@ -7,6 +7,7 @@ import { and, eq, inArray, isNull, like } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
+  activityEntries,
   inventoryItems,
   invoices,
   ledgerEntries,
@@ -16,6 +17,7 @@ import {
   systemSettings,
   clients,
 } from "@/db/schema";
+import { getCurrentSession } from "@/lib/auth/current";
 import {
   applyDocumentVersionSuffix,
   baseDocumentNumber,
@@ -262,6 +264,8 @@ export async function createInvoice(payload: CreateInvoicePayload) {
     },
   );
 
+  const session = await getCurrentSession();
+
   try {
     const created = await db.transaction(async (tx) => {
       const baseInvoiceNumber = baseDocumentNumber(parsed.data.invoiceNumber);
@@ -336,9 +340,43 @@ export async function createInvoice(payload: CreateInvoicePayload) {
             .update(projectEntries)
             .set({ invoiceId: invoice.id })
             .where(eq(projectEntries.id, line.projectEntryId));
+          continue;
         }
 
-        if (!line.inventoryItemId || parsed.data.asDraft === true) {
+        const subjectId = parsed.data.projectId ?? parsed.data.clientId;
+        let sourceId: string | null = null;
+        if (parsed.data.projectId) {
+          const [entry] = await tx
+            .insert(projectEntries)
+            .values({
+              projectId: parsed.data.projectId,
+              item: line.name,
+              description: line.unitType,
+              quantity: money(line.quantity),
+              unitPrice: money(effectiveRate),
+              invoiceId: invoice.id,
+            })
+            .returning({ id: projectEntries.id });
+          sourceId = entry.id;
+        }
+        await tx.insert(activityEntries).values({
+          subjectType: parsed.data.projectId ? "project" : "client",
+          subjectId,
+          kind: "purchase",
+          occurredOn: parsed.data.issueDate,
+          title: line.name,
+          summary: `${line.quantity} ${line.unitType}`,
+          details: "",
+          amount: money(totalPrice),
+          quantity: money(line.quantity),
+          unitPrice: money(effectiveRate),
+          inventoryItemId: line.inventoryItemId ?? null,
+          invoiceId: invoice.id,
+          sourceId,
+          authorId: session?.userId ?? null,
+        });
+
+        if (!line.inventoryItemId) {
           continue;
         }
 

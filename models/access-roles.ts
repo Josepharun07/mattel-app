@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { accessRoles, staff } from "@/db/schema";
 import { builtInAccessRoles } from "@/lib/auth/access-roles";
@@ -62,4 +62,12 @@ export async function findAccessRole(id: string) {
     builtIn: role.builtIn,
     employeeCount: Number(count?.total ?? 0),
   };
+}
+
+export async function listRoleMembers(roleId: string) {
+  return db
+    .select({ id: staff.id, name: staff.fullName, active: staff.active })
+    .from(staff)
+    .where(and(eq(staff.accessRoleId, roleId), isNull(staff.deletedAt)))
+    .orderBy(asc(staff.fullName));
 }
