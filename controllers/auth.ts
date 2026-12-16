@@ -54,6 +54,20 @@ export async function signInAction(username: string, password: string) {
 
 const sentCode = { ok: true as const, message: "If this email can sign in, a code is on its way." };
 
+// The email-code plugin is registered, but its client types infer as unknown.
+type EmailCodeAuth = {
+  emailOtp: {
+    sendVerificationOtp: (body: { email: string; type: "sign-in" }) => Promise<{ error: { message?: string } | null }>;
+  };
+  signIn: {
+    emailOtp: (body: { email: string; otp: string }) => Promise<{ error: { message?: string } | null }>;
+  };
+};
+
+function emailCodeAuth(): EmailCodeAuth {
+  return auth as unknown as EmailCodeAuth;
+}
+
 export async function sendSignInCode(username: string) {
   const email = username.trim().toLowerCase();
   if (!email.includes("@")) return { ok: false as const, message: "Enter the account email first." };
@@ -66,7 +80,7 @@ export async function sendSignInCode(username: string) {
   const ready = await ensureNeonLogin(email, user.name);
   if (!ready.ok) return { ok: false as const, message: ready.message };
   try {
-    const { error } = await auth.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
+    const { error } = await emailCodeAuth().emailOtp.sendVerificationOtp({ email, type: "sign-in" });
     if (error) return { ok: false as const, message: "The code could not be sent." };
   } catch (error) {
     return { ok: false as const, message: signInFailure(error) };
@@ -79,7 +93,7 @@ export async function signInWithCode(username: string, code: string) {
   const otp = code.trim();
   if (!email.includes("@") || otp.length < 4) return { ok: false as const, message: "Enter the email and the code from the message." };
   try {
-    const { error } = await auth.signIn.emailOtp({ email, otp });
+    const { error } = await emailCodeAuth().signIn.emailOtp({ email, otp });
     if (error) return { ok: false as const, message: "That code does not match." };
   } catch (error) {
     return { ok: false as const, message: signInFailure(error) };
