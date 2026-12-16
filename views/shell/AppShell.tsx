@@ -219,19 +219,23 @@ function OfficeShell({
 
   return (
     <div className="flex min-h-full flex-1 flex-col lg:flex-row">
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground lg:hidden">
+      <header className="no-print sticky top-0 z-30 flex h-20 items-center gap-2 border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground lg:hidden">
         <button
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-md text-white"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-white"
           aria-label="Open menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(true)}
         >
           <Menu className="size-5" />
         </button>
-        <Link href="/" className="flex min-w-0 items-center gap-2" title="Mattel Infrastructures">
-          <BrandLogo className="h-8 w-auto shrink-0 object-contain brightness-0 invert" />
-          <span className="truncate font-serif text-lg leading-none text-white">Mattel</span>
+        <Link href="/" className="flex min-w-0 items-center gap-2.5" title="Mattel Infrastructures">
+          <BrandLogo className="h-10 w-auto shrink-0 object-contain brightness-0 invert" />
+          <span className="flex min-w-0 flex-col justify-center gap-1.5">
+            <span className="font-serif text-lg leading-none font-normal text-white">Mattel</span>
+            <span className="h-px w-8 bg-[var(--gold)]" />
+            <span className="text-xs leading-none text-white/60">Infrastructures</span>
+          </span>
         </Link>
       </header>
       {menuOpen ? (
