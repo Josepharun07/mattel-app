@@ -48,7 +48,15 @@ export async function signInAction(username: string, password: string) {
   } catch (error) {
     return { ok: false as const, message: signInFailure(error) };
   }
-  let user: typeof appUsers.$inferSelect | undefined;
+  let user: {
+    id: string;
+    username: string;
+    displayName: string;
+    kind: string;
+    accessRole: string | null;
+    staffId: string | null;
+    active: boolean;
+  } | undefined;
   try {
     if (email === process.env.ADMIN_USERNAME?.trim().toLowerCase()) {
       try {
@@ -57,7 +65,19 @@ export async function signInAction(username: string, password: string) {
         console.error("Super admin setup was skipped.", error);
       }
     }
-    const [row] = await db.select().from(appUsers).where(eq(appUsers.username, email)).limit(1);
+    const [row] = await db
+      .select({
+        id: appUsers.id,
+        username: appUsers.username,
+        displayName: appUsers.displayName,
+        kind: appUsers.kind,
+        accessRole: appUsers.accessRole,
+        staffId: appUsers.staffId,
+        active: appUsers.active,
+      })
+      .from(appUsers)
+      .where(eq(appUsers.username, email))
+      .limit(1);
     user = row;
   } catch (error) {
     await auth.signOut().catch(() => undefined);
