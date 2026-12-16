@@ -225,7 +225,7 @@ export function CalendarDesk({
         <section className="min-w-0 overflow-hidden rounded-xl border bg-card">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
             <div className="flex items-center gap-2">
-              <h2 className="font-serif text-2xl font-medium">{label}</h2>
+              <h2 className="font-serif text-3xl font-normal tracking-tight">{label}</h2>
               <Button type="button" size="icon-sm" variant="ghost" aria-label="Previous month" onClick={() => openMonth(shiftMonth(month, -1))}>
                 <ChevronLeft />
               </Button>

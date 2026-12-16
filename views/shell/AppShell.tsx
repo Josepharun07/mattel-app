@@ -33,7 +33,6 @@ import { PortalHome } from "@/views/site/control-desks";
 import type { CurrentSession } from "@/lib/auth/current";
 import { seesPage } from "@/lib/auth/pages";
 import type { RaBill } from "@/lib/site/book";
-import { accentById, effectiveAccent } from "@/lib/settings/appearance";
 import { noteNavigation, recallScroll, rememberScroll } from "@/lib/navigation/page-memory";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace/store";
@@ -109,7 +108,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLinks({ collapsed, pathname, accent, session }: { collapsed: boolean; pathname: string; accent: string; session: CurrentSession }) {
+function NavLinks({ collapsed, pathname, session }: { collapsed: boolean; pathname: string; session: CurrentSession }) {
   const visible = groups
     .map((group) => {
       const links = group.links.filter((link) => seesPage(session.pages, link.page));
@@ -121,7 +120,7 @@ function NavLinks({ collapsed, pathname, accent, session }: { collapsed: boolean
       {visible.map((group) => (
         <div key={group.label} className="flex flex-col gap-1">
           {collapsed ? null : (
-            <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{group.label}</p>
+            <p className="px-2.5 pt-2 pb-1 text-xs text-white/40">{group.label}</p>
           )}
           {group.links.map((link) => {
             const active = isActive(pathname, link.href);
@@ -132,15 +131,10 @@ function NavLinks({ collapsed, pathname, accent, session }: { collapsed: boolean
                 href={link.href}
                 title={link.label}
                 className={cn(
-                  "flex h-8 items-center gap-2 rounded-lg px-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent",
+                  "flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-white/75 hover:bg-white/8 hover:text-white",
                   collapsed && "justify-center px-0",
-                  active && "bg-card text-foreground",
+                  active && "bg-white/8 text-white shadow-[inset_2px_0_0_var(--gold)]",
                 )}
-                style={
-                  active
-                    ? { boxShadow: `inset 3px 0 0 ${accent}, 0 1px 1px rgb(0 0 0 / 0.04), 0 6px 12px -10px rgb(0 0 0 / 0.16)` }
-                    : undefined
-                }
               >
                 <Icon className="size-4 shrink-0" />
                 <span className={cn("truncate", collapsed && "sr-only")}>{link.label}</span>
@@ -217,9 +211,6 @@ function OfficeShell({
       </div>
     );
   }
-  const current = workspace.users.find((person) => person.id === workspace.currentUserId) ?? workspace.users[0];
-  const accent = accentById(effectiveAccent(current, workspace.roleColors));
-
   function toggle() {
     preferStored = true;
     collapsedSnapshot = !readCollapsed();
@@ -235,26 +226,27 @@ function OfficeShell({
           collapsed ? "w-12" : "w-56",
         )}
       >
-        <div className={cn("flex items-center px-3", collapsed ? "h-14 justify-center px-1" : "h-16")}>
-          <Link href="/" className="flex min-w-0 items-center gap-1.5 px-0.5" title="Mattel Infrastructures">
-            <BrandLogo className={cn("shrink-0 object-contain", collapsed ? "h-7 w-7" : "h-9 w-auto")} />
+        <div className={cn("flex items-center px-4", collapsed ? "h-16 justify-center px-1" : "h-20")}>
+          <Link href="/" className="flex min-w-0 items-center gap-2.5" title="Mattel Infrastructures">
+            <BrandLogo className={cn("shrink-0 object-contain brightness-0 invert", collapsed ? "h-8 w-8" : "h-10 w-auto")} />
             {collapsed ? null : (
-              <span className="flex shrink-0 flex-col justify-center gap-1">
-                <span className="text-base font-semibold leading-none text-sidebar-foreground">Mattel</span>
-                <span className="whitespace-nowrap text-sm leading-none text-muted-foreground">Infrastructures</span>
+              <span className="flex shrink-0 flex-col justify-center gap-1.5">
+                <span className="font-serif text-lg leading-none font-normal text-white">Mattel</span>
+                <span className="h-px w-8 bg-[var(--gold)]" />
+                <span className="text-xs leading-none text-white/60">Infrastructures</span>
               </span>
             )}
           </Link>
         </div>
-        <nav className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 pb-3 [scrollbar-color:#e0e0e0_transparent] [scrollbar-width:thin]">
-          <NavLinks collapsed={collapsed} pathname={pathname} accent={accent.hex} session={session} />
+        <nav className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2.5 pb-4 [scrollbar-color:rgb(255_255_255_/_0.2)_transparent] [scrollbar-width:thin]">
+          <NavLinks collapsed={collapsed} pathname={pathname} session={session} />
         </nav>
         <div className={cn("mt-auto flex flex-col gap-1 border-t border-sidebar-border px-2 py-2", collapsed && "items-center px-1")}>
           <button
             type="button"
             onClick={toggle}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center justify-center rounded-lg text-sidebar-foreground hover:bg-sidebar-accent",
+              "inline-flex h-9 shrink-0 items-center justify-center rounded-md text-white/70 hover:bg-white/8 hover:text-white",
               collapsed ? "size-8" : "w-full justify-start gap-2 px-2",
             )}
             aria-expanded={!collapsed}
@@ -268,11 +260,11 @@ function OfficeShell({
             title={session.name}
             aria-label={session.name}
             className={cn(
-              "inline-flex h-8 items-center rounded-lg hover:bg-sidebar-accent",
+              "inline-flex h-9 items-center rounded-md text-white/80 hover:bg-white/8 hover:text-white",
               collapsed ? "size-8 justify-center" : "w-full justify-start gap-2 px-1",
             )}
           >
-            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-foreground">
+            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] text-xs text-white">
               {(session.name.trim()[0] ?? "M").toUpperCase()}
             </span>
             {collapsed ? null : <span className="min-w-0 truncate text-sm">{session.name}</span>}
@@ -281,7 +273,7 @@ function OfficeShell({
             type="button"
             onClick={() => void signOut()}
             className={cn(
-              "inline-flex h-8 items-center gap-2 rounded-lg px-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent",
+              "inline-flex h-9 items-center gap-2 rounded-md px-2 text-sm text-white/70 hover:bg-white/8 hover:text-white",
               collapsed && "size-8 justify-center px-0",
             )}
             aria-label="Sign out"
@@ -292,7 +284,7 @@ function OfficeShell({
         </div>
       </aside>
       <SettingsSectionProvider>
-        {pathname === "/settings" ? <SettingsRail pages={session.pages} accent={accent.hex} /> : null}
+        {pathname === "/settings" ? <SettingsRail pages={session.pages} /> : null}
         <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
           <main className="min-w-0 flex-1">{children}</main>
         </div>

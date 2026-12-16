@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Source_Serif_4 } from "next/font/google";
 import { SignIn } from "@/views/auth/sign-in";
 import { AccentRoot } from "@/views/shell/accent-root";
 import { AppShell } from "@/views/shell/AppShell";
@@ -8,8 +8,8 @@ import { getCurrentSession } from "@/lib/auth/current";
 import { WorkspaceProvider } from "@/lib/workspace/store";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
 });
 
@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const session = await getCurrentSession();
   const portal = session && session.kind !== "staff" ? await getPortalData() : null;
   return (
-    <html lang="en" className={`${inter.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}>
+    <html lang="en" className={`${instrument.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-canvas text-foreground">
         {session ? (
           <WorkspaceProvider>

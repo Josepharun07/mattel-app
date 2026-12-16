@@ -35,14 +35,14 @@ export function useSettingsSection() {
   return value;
 }
 
-export function SettingsRail({ pages, accent }: { pages: "all" | string[]; accent: string }) {
+export function SettingsRail({ pages }: { pages: "all" | string[] }) {
   const { section, setSection } = useSettingsSection();
   const visible = settingsSections.filter((item) => pages === "all" || pages.includes(`settings.${item.id}`));
   const current = visible.some((item) => item.id === section) ? section : visible[0]?.id;
 
   return (
     <aside className="no-print sticky top-0 flex h-dvh w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-2 py-3 text-sidebar-foreground">
-      <p className="px-2.5 pb-2 text-xs font-medium text-muted-foreground">Settings</p>
+      <p className="px-2.5 pb-2 text-xs text-white/40">Settings</p>
       <nav className="flex flex-col gap-1">
         {visible.map((item) => {
           const Icon = item.icon;
@@ -52,14 +52,9 @@ export function SettingsRail({ pages, accent }: { pages: "all" | string[]; accen
               key={item.id}
               type="button"
               className={cn(
-                "flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-sidebar-accent",
-                active && "bg-card text-foreground",
+                "flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-left text-sm text-white/75 hover:bg-white/8 hover:text-white",
+                active && "bg-white/8 text-white shadow-[inset_2px_0_0_var(--gold)]",
               )}
-              style={
-                active
-                  ? { boxShadow: `inset 3px 0 0 ${accent}, 0 1px 1px rgb(0 0 0 / 0.04), 0 6px 12px -10px rgb(0 0 0 / 0.16)` }
-                  : undefined
-              }
               aria-current={active ? "page" : undefined}
               onClick={() => setSection(item.id)}
             >

@@ -7,14 +7,14 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-action: #1d4e89;
   --color-success: #1f6b45;
   --color-warning: #b42318;
   --color-steel: #1c1c1c;
-  --color-canvas: #ffffff;
+  --color-canvas: #f3f5f8;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -54,39 +54,40 @@
 }
 
 :root {
-  --app-accent: #1d4e89;
-  --radius: 0.5rem;
-  --background: #ffffff;
-  --foreground: #1c1c1c;
+  --app-accent: #11174a;
+  --gold: #bb8643;
+  --radius: 0.35rem;
+  --background: #f3f5f8;
+  --foreground: #11174a;
   --card: #ffffff;
-  --card-foreground: #1c1c1c;
+  --card-foreground: #11174a;
   --popover: #ffffff;
-  --popover-foreground: #1c1c1c;
-  --primary: #1c1c1c;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f4;
-  --secondary-foreground: #1c1c1c;
-  --muted: #f4f4f4;
-  --muted-foreground: #5c5c5c;
-  --accent: #f4f4f4;
-  --accent-foreground: #1c1c1c;
+  --popover-foreground: #11174a;
+  --primary: #11174a;
+  --primary-foreground: #f7f5f1;
+  --secondary: #eef1f6;
+  --secondary-foreground: #11174a;
+  --muted: #eef1f6;
+  --muted-foreground: #5c6578;
+  --accent: #eef1f6;
+  --accent-foreground: #11174a;
   --destructive: #b42318;
-  --border: #e6e6e6;
-  --input: #dcdcdc;
-  --ring: #1d4e89;
+  --border: #e3e6ee;
+  --input: #d5dae5;
+  --ring: #bb8643;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: #fafafa;
-  --sidebar-foreground: #1c1c1c;
-  --sidebar-primary: #1d4e89;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f0f0f0;
-  --sidebar-accent-foreground: #1c1c1c;
-  --sidebar-border: #e6e6e6;
-  --sidebar-ring: #1d4e89;
+  --sidebar: #11174a;
+  --sidebar-foreground: #f7f5f1;
+  --sidebar-primary: #bb8643;
+  --sidebar-primary-foreground: #11174a;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --sidebar-accent-foreground: #f7f5f1;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #bb8643;
 }
 
 .dark {
@@ -126,7 +127,7 @@
 @layer base {
   html {
     font-size: 14px;
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   * {
@@ -148,7 +149,7 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: color-mix(in srgb, var(--app-accent) 24%, white);
+    background: color-mix(in srgb, var(--gold) 35%, white);
   }
   h1,
   h2,
@@ -175,17 +176,13 @@
 }
 
 @utility shadow-paper {
-  box-shadow:
-    0 1px 1px rgb(0 0 0 / 0.04),
-    0 8px 18px -14px rgb(0 0 0 / 0.18);
+  box-shadow: none;
 }
 
 :where(div.rounded-xl.border, section.rounded-xl.border, ul.rounded-xl.border, form.rounded-xl.border, div.rounded-2xl.border, section.rounded-2xl.border, div.rounded-3xl.border) {
   background-color: var(--card);
-  border-color: #e6e6e6;
-  box-shadow:
-    0 1px 1px rgb(0 0 0 / 0.04),
-    0 8px 18px -14px rgb(0 0 0 / 0.18);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
 input:where(
@@ -193,7 +190,7 @@ input:where(
   ),
 textarea,
 select {
-  border-radius: 0.5rem;
+  border-radius: 0.35rem;
 }
 
 #invoice-sheet input,

@@ -37,7 +37,7 @@ export function ProjectCalendarCard({
   }
 
   return (
-    <aside className={cn("rounded-xl border bg-card p-4 lg:sticky lg:top-4", className)}>
+    <aside className={cn("rounded-xl border bg-card p-4", className)}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 className="font-serif text-lg font-medium">{grid.label}</h2>
         <button type="button" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => openCalendar()}>

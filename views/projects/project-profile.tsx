@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { addProjectEntry, deleteProjectEntry, updateProject } from "@/controllers/records";
 import type { EntryMaterial } from "@/models/projects";
 import { formatInr } from "@/lib/money";
-import { cn } from "@/lib/utils";
 import { EntryLog, type ActivityRecord } from "@/views/entries/entry-log";
 import { RecordNotes } from "@/views/notes/record-notes";
 import type { RecordNote } from "@/controllers/notes";
@@ -147,8 +146,11 @@ export function ProjectProfile({
       width="wide"
       action={editing ? null : <Button type="button" variant="outline" onClick={() => setEditing(true)}>Edit</Button>}
     >
-      <div className={cn("grid items-start gap-5", showSchedule && "lg:grid-cols-[minmax(0,1fr)_22rem]")}>
-      {showSchedule ? <ProjectCalendarCard className="lg:col-start-2 lg:row-start-1" projectId={draft.id} activities={schedule} /> : null}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1">
+        {showSchedule ? <ProjectCalendarCard projectId={draft.id} activities={schedule} /> : null}
+        <RecordNotes compact subjectType="project" subjectId={draft.id} notes={notes.notes} canHide={notes.canHide} />
+      </div>
       <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
       <Rows>
         <Field label="Name">{editing ? <Input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /> : <p>{draft.name || "—"}</p>}</Field>
@@ -237,10 +239,19 @@ export function ProjectProfile({
           ))}
         </ul>
       </section>
+      {editing ? (
+        <div className="flex gap-2">
+          <Button type="button" disabled={saving || draft.clientIds.length === 0} onClick={() => void save()}>{saving ? "Saving" : "Save"}</Button>
+          <Button type="button" variant="outline" onClick={() => { setDraft(project); setEditing(false); }}>Cancel</Button>
+        </div>
+      ) : null}
+      {notice ? <p className="text-sm text-muted-foreground">{notice}</p> : null}
+      </div>
+      </div>
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="text-sm font-medium">Work entries</h2>
+            <h2 className="font-serif text-xl font-normal tracking-tight">Work entries</h2>
             <p className="text-sm text-muted-foreground">These are the lines still waiting to be invoiced. Select the ones this invoice should include.</p>
           </div>
           {selectedIds.length > 0 ? (
@@ -333,17 +344,7 @@ export function ProjectProfile({
           ))}
         </ul>
       </section>
-      {editing ? (
-        <div className="flex gap-2">
-          <Button type="button" disabled={saving || draft.clientIds.length === 0} onClick={() => void save()}>{saving ? "Saving" : "Save"}</Button>
-          <Button type="button" variant="outline" onClick={() => { setDraft(project); setEditing(false); }}>Cancel</Button>
-        </div>
-      ) : null}
-      {notice ? <p className="text-sm text-muted-foreground">{notice}</p> : null}
-      </div>
-      </div>
       <EntryLog subjectType="project" subjectId={draft.id} entries={records} />
-      <RecordNotes subjectType="project" subjectId={draft.id} notes={notes.notes} canHide={notes.canHide} grant={notes.grant} />
     </PageFrame>
   );
 }

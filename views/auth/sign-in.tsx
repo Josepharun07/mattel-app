@@ -29,9 +29,18 @@ function ResetForm({ token }: { token: string }) {
   const [notice, setNotice] = useState("");
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-canvas px-6">
+    <main className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
+      <section className="flex flex-col justify-between bg-[#11174a] px-8 py-10 text-[#f7f5f1]">
+        <BrandLogo className="h-12 w-auto brightness-0 invert" />
+        <div className="max-w-md space-y-4 py-12">
+          <span className="block h-px w-12 bg-[#bb8643]" />
+          <h1 className="font-serif text-4xl font-normal tracking-tight text-balance">Choose a new password</h1>
+          <p className="text-sm leading-relaxed text-white/70">Use a password you have not used here before.</p>
+        </div>
+        <p className="text-sm text-white/50">Mattel Infrastructures</p>
+      </section>
       <form
-        className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-card p-6 shadow-paper"
+        className="flex w-full flex-col justify-center gap-4 px-8 py-12 sm:px-14"
         onSubmit={(event) => {
           event.preventDefault();
           void (async () => {
@@ -41,8 +50,7 @@ function ResetForm({ token }: { token: string }) {
           })();
         }}
       >
-        <BrandLogo className="h-12 w-auto" />
-        <h1 className="font-serif text-2xl font-medium text-balance">Choose a new password</h1>
+        <h1 className="font-serif text-3xl font-normal tracking-tight">Choose a new password</h1>
         <Input aria-label="New password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
         <Button type="submit" className="w-full">Update password</Button>
         {notice ? <p className="text-sm text-muted-foreground">{notice}</p> : null}
@@ -58,9 +66,18 @@ function SignInForm() {
   const [pending, setPending] = useState(false);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-canvas px-6">
+    <main className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
+      <section className="flex flex-col justify-between bg-[#11174a] px-8 py-10 text-[#f7f5f1]">
+        <BrandLogo className="h-12 w-auto brightness-0 invert" />
+        <div className="max-w-md space-y-4 py-12">
+          <span className="block h-px w-12 bg-[#bb8643]" />
+          <h1 className="font-serif text-4xl font-normal tracking-tight text-balance">Mattel Infrastructures</h1>
+          <p className="text-sm leading-relaxed text-white/70">The office for sites, people, and payments.</p>
+        </div>
+        <p className="text-sm text-white/50">Sign in to continue</p>
+      </section>
       <form
-        className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-card p-6 shadow-paper"
+        className="flex w-full flex-col justify-center gap-4 px-8 py-12 sm:px-14"
         onSubmit={(event) => {
           event.preventDefault();
           void (async () => {
@@ -81,10 +98,9 @@ function SignInForm() {
           })();
         }}
       >
-        <BrandLogo className="h-12 w-auto" />
-        <h1 className="font-serif text-2xl font-medium text-balance">Mattel Infrastructures</h1>
-        <p className="text-pretty text-sm leading-6 text-muted-foreground">
-          Sign in to invoices, payroll, and the yard.
+        <h1 className="font-serif text-3xl font-normal tracking-tight">Sign in</h1>
+        <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+          Use the email on your account.
         </p>
         <label className="block space-y-1 text-sm">
           <Label htmlFor="username">Email</Label>

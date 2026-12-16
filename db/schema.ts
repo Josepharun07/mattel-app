@@ -573,6 +573,8 @@ export const recordNotes = pgTable("record_notes", {
   body: text("body").notNull(),
   hidden: boolean("hidden").notNull().default(false),
   authorId: uuid("author_id").references(() => appUsers.id, { onDelete: "set null" }),
+  editedAt: timestamp("edited_at", { withTimezone: true }),
+  editedById: uuid("edited_by_id").references(() => appUsers.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
 });
