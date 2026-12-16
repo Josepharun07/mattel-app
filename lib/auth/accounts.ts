@@ -75,11 +75,15 @@ export async function ensureNeonSuperuser(email: string, password: string) {
     }
   }
   if (!(await hasNeonAuthSchema())) return;
-  await db.execute(sql`
-    update neon_auth."user"
-    set role = 'admin', "emailVerified" = true
-    where lower(email) = ${email}
-  `);
+  try {
+    await db.execute(sql`
+      update neon_auth."user"
+      set role = 'admin', "emailVerified" = true
+      where lower(email) = ${email}
+    `);
+  } catch (error) {
+    console.error("The sign-in account could not be marked as an admin.", error);
+  }
 }
 
 export async function syncLoginPassword(email: string, password: string, name: string) {
@@ -94,9 +98,15 @@ export async function syncLoginPassword(email: string, password: string, name: s
     if (code === "USER_ALREADY_EXISTS" || code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") return { ok: true as const };
     return { ok: false as const, message: "The login could not be created." };
   }
-  const existingId = firstId(
-    await db.execute(sql`select id from neon_auth."user" where lower(email) = ${normalized} limit 1`),
-  );
+  let existingId = "";
+  try {
+    existingId = firstId(
+      await db.execute(sql`select id from neon_auth."user" where lower(email) = ${normalized} limit 1`),
+    );
+  } catch (error) {
+    console.error("The sign-in account could not be read.", error);
+    return { ok: false as const, message: "The login could not be created." };
+  }
   if (!existingId) {
     const created = await authPost("/sign-up/email", { email: normalized, password, name });
     if (created.ok) return { ok: true as const };

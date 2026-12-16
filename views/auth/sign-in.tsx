@@ -31,7 +31,7 @@ function ResetForm({ token }: { token: string }) {
   return (
     <main className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
       <section className="flex flex-col justify-between bg-[#11174a] px-8 py-10 text-[#f7f5f1]">
-        <BrandLogo className="h-12 w-auto brightness-0 invert" />
+        <BrandLogo className="h-20 w-auto shrink-0 self-start object-contain brightness-0 invert" />
         <div className="max-w-md space-y-4 py-12">
           <span className="block h-px w-12 bg-[#bb8643]" />
           <h1 className="font-serif text-4xl font-normal tracking-tight text-balance">Choose a new password</h1>
@@ -68,7 +68,7 @@ function SignInForm() {
   return (
     <main className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
       <section className="flex flex-col justify-between bg-[#11174a] px-8 py-10 text-[#f7f5f1]">
-        <BrandLogo className="h-12 w-auto brightness-0 invert" />
+        <BrandLogo className="h-20 w-auto shrink-0 self-start object-contain brightness-0 invert" />
         <div className="max-w-md space-y-4 py-12">
           <span className="block h-px w-12 bg-[#bb8643]" />
           <h1 className="font-serif text-4xl font-normal tracking-tight text-balance">Mattel Infrastructures</h1>

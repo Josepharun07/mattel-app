@@ -51,7 +51,11 @@ export async function signInAction(username: string, password: string) {
   let user: typeof appUsers.$inferSelect | undefined;
   try {
     if (email === process.env.ADMIN_USERNAME?.trim().toLowerCase()) {
-      await ensureSuperAdmin(db);
+      try {
+        await ensureSuperAdmin(db);
+      } catch (error) {
+        console.error("Super admin setup was skipped.", error);
+      }
     }
     const [row] = await db.select().from(appUsers).where(eq(appUsers.username, email)).limit(1);
     user = row;
