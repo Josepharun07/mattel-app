@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 
@@ -84,6 +85,19 @@ export async function ensureNeonSuperuser(email: string, password: string) {
   } catch (error) {
     console.error("The sign-in account could not be marked as an admin.", error);
   }
+}
+
+export async function ensureNeonLogin(email: string, name: string) {
+  if (!process.env.NEON_AUTH_BASE_URL) return { ok: false as const, message: "Sign-in is not configured." };
+  const created = await authPost("/sign-up/email", {
+    email: email.trim().toLowerCase(),
+    password: randomBytes(18).toString("base64url"),
+    name,
+  });
+  if (created.ok) return { ok: true as const };
+  const code = await errorCode(created);
+  if (code === "USER_ALREADY_EXISTS" || code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") return { ok: true as const };
+  return { ok: false as const, message: "The login could not be created." };
 }
 
 export async function syncLoginPassword(email: string, password: string, name: string) {

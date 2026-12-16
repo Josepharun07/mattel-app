@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { completePasswordReset } from "@/controllers/account-controls";
-import { signInAction } from "@/controllers/auth";
+import { sendSignInCode, signInAction, signInWithCode } from "@/controllers/auth";
 import { BrandLogo } from "@/views/brand/logo";
 import { Button } from "@/views/ui/button";
 import { Input } from "@/views/ui/input";
@@ -62,8 +62,45 @@ function ResetForm({ token }: { token: string }) {
 function SignInForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
   const [notice, setNotice] = useState("");
+  const [noticeOk, setNoticeOk] = useState(false);
   const [pending, setPending] = useState(false);
+
+  async function emailCode() {
+    setPending(true);
+    setNotice("");
+    setNoticeOk(false);
+    try {
+      const result = await sendSignInCode(username);
+      setNotice(result.message);
+      setNoticeOk(result.ok);
+      if (result.ok) setCodeSent(true);
+    } catch {
+      setNotice("The code could not be sent.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function signInByCode() {
+    setPending(true);
+    setNotice("");
+    setNoticeOk(false);
+    try {
+      const result = await signInWithCode(username, code);
+      if (result.ok) {
+        window.location.assign("/");
+        return;
+      }
+      setNotice(result.message);
+    } catch {
+      setNotice("Sign in could not be completed. Check the database connection on the server.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
     <main className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
@@ -83,6 +120,7 @@ function SignInForm() {
           void (async () => {
             setPending(true);
             setNotice("");
+            setNoticeOk(false);
             try {
               const result = await signInAction(username, password);
               if (result.ok) {
@@ -113,7 +151,21 @@ function SignInForm() {
         <Button type="submit" className="w-full" disabled={pending}>
           {pending ? "Signing in" : "Sign in"}
         </Button>
-        {notice ? <p className="text-sm text-destructive">{notice}</p> : null}
+        <button type="button" className="text-left text-sm text-primary" disabled={pending} onClick={() => void emailCode()}>
+          Email me a code
+        </button>
+        {codeSent ? (
+          <div className="space-y-3">
+            <label className="block space-y-1 text-sm">
+              <Label htmlFor="code">Code</Label>
+              <Input id="code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value)} />
+            </label>
+            <Button type="button" variant="outline" className="w-full" disabled={pending} onClick={() => void signInByCode()}>
+              Sign in with code
+            </Button>
+          </div>
+        ) : null}
+        {notice ? <p className={noticeOk ? "text-sm text-muted-foreground" : "text-sm text-destructive"}>{notice}</p> : null}
       </form>
     </main>
   );

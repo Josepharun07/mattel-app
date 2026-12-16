@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { appUsers } from "@/db/schema";
+import { ensureNeonLogin } from "@/lib/auth/accounts";
 import { ensureSuperAdmin } from "@/lib/auth/ensure-admin";
 import { clearSession, type CurrentSession } from "@/lib/auth/current";
 import { auth } from "@/lib/auth/server";
@@ -48,6 +49,45 @@ export async function signInAction(username: string, password: string) {
   } catch (error) {
     return { ok: false as const, message: signInFailure(error) };
   }
+  return openOffice(email);
+}
+
+const sentCode = { ok: true as const, message: "If this email can sign in, a code is on its way." };
+
+export async function sendSignInCode(username: string) {
+  const email = username.trim().toLowerCase();
+  if (!email.includes("@")) return { ok: false as const, message: "Enter the account email first." };
+  const [user] = await db
+    .select({ id: appUsers.id, name: appUsers.displayName, active: appUsers.active })
+    .from(appUsers)
+    .where(eq(appUsers.username, email))
+    .limit(1);
+  if (!user?.active) return sentCode;
+  const ready = await ensureNeonLogin(email, user.name);
+  if (!ready.ok) return { ok: false as const, message: ready.message };
+  try {
+    const { error } = await auth.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
+    if (error) return { ok: false as const, message: "The code could not be sent." };
+  } catch (error) {
+    return { ok: false as const, message: signInFailure(error) };
+  }
+  return sentCode;
+}
+
+export async function signInWithCode(username: string, code: string) {
+  const email = username.trim().toLowerCase();
+  const otp = code.trim();
+  if (!email.includes("@") || otp.length < 4) return { ok: false as const, message: "Enter the email and the code from the message." };
+  try {
+    const { error } = await auth.signIn.emailOtp({ email, otp });
+    if (error) return { ok: false as const, message: "That code does not match." };
+  } catch (error) {
+    return { ok: false as const, message: signInFailure(error) };
+  }
+  return openOffice(email);
+}
+
+async function openOffice(email: string) {
   let user: {
     id: string;
     username: string;

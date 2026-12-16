@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { appUsers, clients, passwordResets, profileChangeRequests, projects, staff } from "@/db/schema";
-import { syncLoginPassword } from "@/lib/auth/accounts";
+import { ensureNeonLogin, syncLoginPassword } from "@/lib/auth/accounts";
+import { auth } from "@/lib/auth/server";
 import { getCurrentSession } from "@/lib/auth/current";
 import { hashPassword } from "@/lib/auth/passwords";
-import { newResetToken, sendPasswordResetEmail } from "@/lib/mail/reset";
 import { loadStaffDirectory, upsertStaff } from "@/lib/persistence/staff-db";
 import { saveStaffMember, type StaffDraft } from "@/lib/staff/directory";
 
@@ -99,20 +99,32 @@ export async function sendEmployeeResetLink(staffId: string, origin: string) {
   if (!session) return { success: false as const, message: "An admin has to do this." };
   const login = await ensureLogin(staffId);
   if (!login.ok) return { success: false as const, message: login.message };
-  const { token, tokenHash } = newResetToken();
-  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
-  await db.delete(passwordResets).where(eq(passwordResets.userId, login.userId));
-  await db.insert(passwordResets).values({ userId: login.userId, tokenHash, expiresAt });
-  const link = `${origin.replace(/\/$/, "")}/reset-password?token=${token}`;
-  const mail = await sendPasswordResetEmail(login.email, login.name, link);
-  return { success: true as const, message: mail.message };
+  const ready = await ensureNeonLogin(login.email, login.name);
+  if (!ready.ok) return { success: false as const, message: ready.message };
+  const redirectTo = `${origin.replace(/\/$/, "")}/reset-password`;
+  try {
+    const { error } = await auth.requestPasswordReset({ email: login.email, redirectTo });
+    if (error) return { success: false as const, message: "The password email could not be sent." };
+  } catch {
+    return { success: false as const, message: "The password email could not be sent." };
+  }
+  return { success: true as const, message: "A link to choose a password was emailed." };
 }
 
 export async function completePasswordReset(token: string, password: string) {
   if (password.trim().length < 8) return { success: false as const, message: "Use at least 8 characters." };
   const tokenHash = hashToken(token);
   const [row] = await db.select().from(passwordResets).where(eq(passwordResets.tokenHash, tokenHash)).limit(1);
-  if (!row || row.expiresAt < new Date()) {
+  if (!row) {
+    try {
+      const { error } = await auth.resetPassword({ newPassword: password.trim(), token });
+      if (!error) return { success: true as const, message: "Password updated. You can sign in." };
+    } catch {
+      return { success: false as const, message: "This reset link has expired. Ask an admin for a new one." };
+    }
+    return { success: false as const, message: "This reset link has expired. Ask an admin for a new one." };
+  }
+  if (row.expiresAt < new Date()) {
     return { success: false as const, message: "This reset link has expired. Ask an admin for a new one." };
   }
   const [login] = await db.select().from(appUsers).where(eq(appUsers.id, row.userId)).limit(1);

@@ -30,7 +30,7 @@ export function PasswordReset({ staffId }: { staffId: string }) {
   async function sendLink() {
     const accepted = await confirm({
       title: "Send a reset link?",
-      detail: "The employee gets an email link that expires in one hour.",
+      detail: "They get an email with a link to choose a password.",
     });
     if (!accepted) return;
     const result = await sendEmployeeResetLink(staffId, window.location.origin);
