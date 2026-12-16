@@ -73,6 +73,7 @@ export async function signInAction(username: string, password: string) {
     name: user.displayName,
     kind: user.kind === "vendor" || user.kind === "client" ? user.kind : "staff",
     role: user.accessRole === "OPERATOR" || user.accessRole === "MANAGER" || user.accessRole === "OWNER" || user.accessRole === "SUPER_ADMIN" ? user.accessRole : null,
+    level: user.accessRole === "SUPER_ADMIN" ? 100 : user.accessRole === "OWNER" ? 80 : 0,
     pages: user.accessRole === "OWNER" || user.accessRole === "SUPER_ADMIN" ? "all" : [],
     staffId: user.staffId,
   };

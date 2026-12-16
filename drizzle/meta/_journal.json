@@ -169,6 +169,34 @@
       "when": 1792800000000,
       "tag": "0023_access_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792810000000,
+      "tag": "0024_site_activities",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1792820000000,
+      "tag": "0025_record_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1792830000000,
+      "tag": "0026_role_levels",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1792840000000,
+      "tag": "0027_activity_entries",
+      "breakpoints": true
     }
   ]
 }

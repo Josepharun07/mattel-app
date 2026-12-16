@@ -12,6 +12,7 @@ export const officePages = [
   { id: "dashboard", label: "Dashboard", group: "Work" },
   { id: "invoices", label: "Invoices", group: "Work" },
   { id: "projects", label: "Projects", group: "Work" },
+  { id: "calendar", label: "Calendar", group: "Work" },
   { id: "clients", label: "Clients", group: "Work" },
   { id: "inventory", label: "Inventory", group: "Work" },
   { id: "rentals", label: "Rentals", group: "Work" },
@@ -21,7 +22,6 @@ export const officePages = [
   { id: "resort", label: "Resort", group: "Work" },
   { id: "equipment", label: "Equipment", group: "Work" },
   { id: "employees", label: "Employees", group: "People" },
-  { id: "roles", label: "Roles", group: "Administration" },
   { id: "approvals", label: "Approvals", group: "Administration" },
   { id: "recycle", label: "Recycle bin", group: "System" },
 ] as const;
@@ -60,6 +60,7 @@ export function pageForPermission(permission: string) {
   if (permission === "dashboard.view") return "dashboard";
   if (permission.startsWith("invoices.")) return "invoices";
   if (permission.startsWith("projects.")) return "projects";
+  if (permission.startsWith("calendar.")) return "calendar";
   if (permission.startsWith("clients.")) return "clients";
   if (permission.startsWith("inventory.")) return "inventory";
   if (permission.startsWith("rentals.")) return "rentals";

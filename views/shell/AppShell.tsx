@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import {
   Boxes,
   CalendarCheck,
+  CalendarDays,
   FileText,
   HardHat,
   LayoutDashboard,
@@ -16,7 +17,6 @@ import {
   PanelLeft,
   RotateCcw,
   Settings2,
-  Shield,
   Stamp,
   Truck,
   Users,
@@ -45,6 +45,7 @@ const groups: { label: string; links: { href: string; label: string; icon: Lucid
       { href: "/", label: "Dashboard", icon: LayoutDashboard, page: "dashboard" },
       { href: "/invoices", label: "Invoices", icon: FileText, page: "invoices" },
       { href: "/projects", label: "Projects", icon: FolderKanban, page: "projects" },
+      { href: "/calendar", label: "Calendar", icon: CalendarDays, page: "calendar" },
       { href: "/clients", label: "Clients", icon: Contact, page: "clients" },
       { href: "/inventory", label: "Inventory", icon: Boxes, page: "inventory" },
       { href: "/rentals", label: "Rentals", icon: Wrench, page: "rentals" },
@@ -62,7 +63,6 @@ const groups: { label: string; links: { href: string; label: string; icon: Lucid
   {
     label: "Administration",
     links: [
-      { href: "/roles", label: "Roles", icon: Shield, page: "roles" },
       { href: "/approvals", label: "Approvals", icon: Stamp, page: "approvals" },
     ],
   },

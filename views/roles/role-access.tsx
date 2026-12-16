@@ -81,19 +81,12 @@ export function RoleAccess({ role }: { role: AccessRoleRow }) {
         {rolePageGroups.map((group) => (
           <section key={group.label} className="space-y-3 rounded-xl border bg-white p-4">
             <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">{group.label}</h2>
-            {group.pages.map((page) => {
-              const locked = role.slug === "super-admin" && page.id === "roles";
-              return (
-                <label key={page.id} className="flex items-center justify-between gap-3 text-sm">
-                  {page.label}
-                  <Switch
-                    checked={pages.includes(page.id)}
-                    disabled={locked}
-                    onCheckedChange={(checked) => toggle(page.id, checked)}
-                  />
-                </label>
-              );
-            })}
+            {group.pages.map((page) => (
+              <label key={page.id} className="flex items-center justify-between gap-3 text-sm">
+                {page.label}
+                <Switch checked={pages.includes(page.id)} onCheckedChange={(checked) => toggle(page.id, checked)} />
+              </label>
+            ))}
           </section>
         ))}
       </div>

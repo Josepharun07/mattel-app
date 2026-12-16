@@ -43,6 +43,9 @@ export function OperationsHome({
             </Link>
           </Button>
           <Button asChild size="sm">
+            <Link href="/entries/new">Add entry</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
             <Link href="/invoices">New invoice</Link>
           </Button>
         </div>

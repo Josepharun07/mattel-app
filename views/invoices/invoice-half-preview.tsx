@@ -69,9 +69,9 @@ export function InvoiceHalfPreview({
                 <th className="w-8 py-2 font-medium">No</th>
                 <th className="py-2 font-medium">Item</th>
                 <th className="py-2 font-medium">Unit</th>
-                <th className="py-2 text-right font-medium">Qty</th>
-                <th className="py-2 text-right font-medium">Rate</th>
-                <th className="py-2 text-right font-medium">Amount</th>
+                <th className="w-16 py-2 pl-4 text-right font-medium">Qty</th>
+                <th className="w-24 py-2 pl-6 text-right font-medium">Rate</th>
+                <th className="w-32 py-2 pl-6 text-right font-medium">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -80,9 +80,9 @@ export function InvoiceHalfPreview({
                   <td className="py-2 text-neutral-500">{String(index + 1).padStart(2, "0")}</td>
                   <td className="py-2 font-medium">{line.name}</td>
                   <td className="py-2">{line.unit}</td>
-                  <td className="py-2 text-right font-mono">{line.quantity}</td>
-                  <td className="py-2 text-right font-mono">{formatInr(line.rate)}</td>
-                  <td className="py-2 text-right font-mono font-medium">{formatInr(roundMoney(line.quantity * line.rate))}</td>
+                  <td className="py-2 pl-4 text-right font-mono">{line.quantity}</td>
+                  <td className="py-2 pl-6 text-right font-mono">{formatInr(line.rate)}</td>
+                  <td className="py-2 pl-6 text-right font-mono font-medium">{formatInr(roundMoney(line.quantity * line.rate))}</td>
                 </tr>
               ))}
             </tbody>

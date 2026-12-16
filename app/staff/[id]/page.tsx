@@ -2,6 +2,8 @@ import { gate } from "@/lib/auth/gate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pendingProfileRequest } from "@/controllers/account-controls";
+import { getRecordNotes } from "@/controllers/notes";
+import { listSubjectEntries } from "@/models/entries";
 import { getEmployeeForProfile } from "@/controllers/staff";
 import { listAccessRoles } from "@/models/access-roles";
 import { StaffEditor } from "@/views/staff/staff-editor";
@@ -27,7 +29,12 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
   }
   const admin = session?.role === "OWNER" || session?.role === "SUPER_ADMIN";
   const self = session?.staffId === id;
-  const pending = await pendingProfileRequest(id);
+  const [pending, roles, notes, records] = await Promise.all([
+    pendingProfileRequest(id),
+    listAccessRoles(),
+    getRecordNotes("staff", id),
+    listSubjectEntries("staff", id),
+  ]);
   return (
     <StaffEditor
       directory={profile.directory}
@@ -37,7 +44,9 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
       requestMode={self && !admin}
       admin={admin}
       pending={pending}
-      accessRoles={await listAccessRoles()}
+      accessRoles={roles}
+      notes={notes}
+      records={records}
     />
   );
 }

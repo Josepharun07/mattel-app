@@ -198,9 +198,9 @@ export function InvoiceSheet({
               <th className="w-8 py-2 font-medium">No</th>
               <th className="py-2 font-medium">Item</th>
               <th className="py-2 font-medium">Unit</th>
-              <th className="py-2 text-right font-medium">Qty</th>
-              <th className="py-2 text-right font-medium">Rate</th>
-              <th className="py-2 text-right font-medium">Amount</th>
+              <th className="w-16 py-2 pl-4 text-right font-medium">Qty</th>
+              <th className="w-24 py-2 pl-6 text-right font-medium">Rate</th>
+              <th className="w-32 py-2 pl-6 text-right font-medium">Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -212,9 +212,9 @@ export function InvoiceSheet({
                   <td className="py-2 text-neutral-500">{String(lineNo).padStart(2, "0")}</td>
                   <td className="py-2"><input aria-label="Item" readOnly={locked} className={`${field} font-medium`} value={line.name} onChange={(event) => update(line.id, { name: event.target.value })} /></td>
                   <td className="py-2"><input aria-label="Unit" readOnly={locked} className={field} value={line.unit} onChange={(event) => update(line.id, { unit: event.target.value })} /></td>
-                  <td className="py-2"><input aria-label="Quantity" readOnly={locked} className={`${field} text-right font-mono`} value={line.quantity} onChange={(event) => update(line.id, { quantity: event.target.value })} /></td>
-                  <td className="py-2"><input aria-label="Rate" readOnly={locked} className={`${field} text-right font-mono`} value={line.rate} onChange={(event) => update(line.id, { rate: event.target.value })} /></td>
-                  <td className="py-2 text-right font-mono font-medium">{formatInr(total)}</td>
+                  <td className="py-2 pl-4"><input aria-label="Quantity" readOnly={locked} className={`${field} text-right font-mono`} value={line.quantity} onChange={(event) => update(line.id, { quantity: event.target.value })} /></td>
+                  <td className="py-2 pl-6"><input aria-label="Rate" readOnly={locked} className={`${field} text-right font-mono`} value={line.rate} onChange={(event) => update(line.id, { rate: event.target.value })} /></td>
+                  <td className="py-2 pl-6 text-right font-mono font-medium">{formatInr(total)}</td>
                 </tr>
               );
             })}

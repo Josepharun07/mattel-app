@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { requestProfileUpdate, reviewProfileUpdate } from "@/controllers/account-controls";
 import { saveStaffAction } from "@/controllers/staff";
@@ -15,6 +16,9 @@ import { Label } from "@/views/ui/label";
 import { Textarea } from "@/views/ui/textarea";
 import { PasswordReset } from "@/views/staff/password-reset";
 import { RecordActions } from "@/views/shell/record-actions";
+import { EntryLog, type ActivityRecord } from "@/views/entries/entry-log";
+import { RecordNotes } from "@/views/notes/record-notes";
+import type { RecordNote } from "@/controllers/notes";
 import type { AccessRole } from "@/lib/settings/appearance";
 import type { StaffDirectory, StaffPhone, StaffRecord } from "@/lib/staff/directory";
 
@@ -57,6 +61,8 @@ export function StaffEditor({
   admin = false,
   pending,
   accessRoles,
+  notes = { notes: [], canHide: false, grant: null },
+  records = { entries: [], advanceBalance: 0 },
 }: {
   directory: StaffDirectory;
   role: AccessRole;
@@ -66,6 +72,8 @@ export function StaffEditor({
   admin?: boolean;
   pending?: { id: string; fullName: string; email: string; address: string } | null;
   accessRoles: Pick<AccessRoleRow, "id" | "name" | "slug">[];
+  notes?: { notes: RecordNote[]; canHide: boolean; grant: { userId: string; enabled: boolean } | null };
+  records?: { entries: ActivityRecord[]; advanceBalance: number };
 }) {
   const confirm = useConfirm();
   const toast = useToast();
@@ -125,6 +133,11 @@ export function StaffEditor({
           {!creating && canEdit && !editing ? (
             <Button type="button" onClick={() => setEditing(true)}>Edit</Button>
           ) : null}
+          {person ? (
+            <Link href={`/staff/${person.id}/access`} className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3 text-sm">
+              Roles and access
+            </Link>
+          ) : null}
           {person && admin ? (
             <>
               <RecordActions kind="employee" id={person.id} active={person.active !== false} label={person.fullName} />
@@ -153,7 +166,7 @@ export function StaffEditor({
           <Line label="Hourly rate" value={String(draft.hourlyRate)} editing={editing} onChange={(value) => set("hourlyRate", Number(value) || 0)} />
           <div className="py-2">
             <p className="text-xs text-muted-foreground">Role</p>
-            {editing && !requestMode ? (
+            {creating && editing ? (
               <select
                 aria-label="Role"
                 className="mt-2 h-9 w-full rounded-md border bg-white px-3 text-sm"
@@ -180,7 +193,7 @@ export function StaffEditor({
         </Section>
       </div>
       <Card>
-        <CardHeader><CardTitle>Notes</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Profile note</CardTitle></CardHeader>
         <CardContent>
           {editing ? <Textarea aria-label="Notes" value={draft.notes} onChange={(event) => set("notes", event.target.value)} /> : <p className="text-sm">{draft.notes || "—"}</p>}
         </CardContent>
@@ -208,6 +221,10 @@ export function StaffEditor({
           ) : null}
         </div>
       ) : null}
+      {person ? (
+        <EntryLog subjectType="staff" subjectId={person.id} entries={records.entries} advanceBalance={records.advanceBalance} />
+      ) : null}
+      {person ? <RecordNotes subjectType="staff" subjectId={person.id} notes={notes.notes} canHide={notes.canHide} grant={notes.grant} /> : null}
     </PageFrame>
   );
 }

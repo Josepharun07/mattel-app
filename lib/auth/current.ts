@@ -14,6 +14,7 @@ export type CurrentSession = {
   kind: "staff" | "vendor" | "client";
   role: AccessRole | null;
   staffId: string | null;
+  level: number;
   pages: "all" | string[];
 };
 
@@ -57,22 +58,27 @@ export async function getCurrentSession(): Promise<CurrentSession | null> {
       console.error("Staff profile was not attached.", error);
     }
     let pages: CurrentSession["pages"] = [];
+    let level = 0;
     if (staffId) {
       try {
         const [person] = await db
-          .select({ pages: accessRoles.pages })
+          .select({ pages: accessRoles.pages, level: accessRoles.level })
           .from(staff)
           .leftJoin(accessRoles, eq(accessRoles.id, staff.accessRoleId))
           .where(eq(staff.id, staffId))
           .limit(1);
         pages = person?.pages ?? [];
+        level = person?.level ?? 0;
       } catch (error) {
         console.error("Role pages were not loaded.", error);
         if (role === "OWNER" || role === "SUPER_ADMIN") pages = "all";
       }
     }
-    if (role === "SUPER_ADMIN" && pages !== "all" && !pages.includes("roles")) pages = [...pages, "roles"];
-    return { userId: row.userId, username: row.username, name: row.name, kind: row.kind, role, staffId, pages };
+    if (role === "SUPER_ADMIN") {
+      level = Math.max(level, 100);
+      pages = "all";
+    }
+    return { userId: row.userId, username: row.username, name: row.name, kind: row.kind, role, staffId, level, pages };
   } catch (error) {
     console.error("Session lookup failed.", error);
     return null;

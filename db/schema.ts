@@ -111,6 +111,37 @@ export const projectEntries = pgTable("project_entries", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const siteActivities = pgTable("site_activities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  title: text("title").notNull(),
+  notes: text("notes").notNull().default(""),
+  startsOn: date("starts_on").notNull(),
+  endsOn: date("ends_on"),
+  startsAt: text("starts_at").notNull().default(""),
+  endsAt: text("ends_at").notNull().default(""),
+  status: text("status").notNull().default("PLANNED"),
+  createdBy: uuid("created_by").references(() => appUsers.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+});
+
+export const siteActivityAssignees = pgTable(
+  "site_activity_assignees",
+  {
+    activityId: uuid("activity_id")
+      .notNull()
+      .references(() => siteActivities.id, { onDelete: "cascade" }),
+    staffId: uuid("staff_id")
+      .notNull()
+      .references(() => staff.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.activityId, table.staffId] })],
+);
+
 export const centralInventory = pgTable("central_inventory", {
   id: uuid("id").primaryKey().defaultRandom(),
   itemName: text("item_name").notNull(),
@@ -327,6 +358,7 @@ export const accessRoles = pgTable("access_roles", {
   name: text("name").notNull().unique(),
   slug: text("slug").notNull().unique(),
   pages: text("pages").array().notNull().default([]),
+  level: integer("level").notNull().default(20),
   builtIn: boolean("built_in").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -507,8 +539,42 @@ export const appUsers = pgTable("app_users", {
   displayName: text("display_name").notNull(),
   accessRole: text("access_role"),
   staffId: uuid("staff_id").references(() => staff.id, { onDelete: "set null" }),
+  calendarSeeAll: boolean("calendar_see_all").notNull().default(false),
+  notesAccess: boolean("notes_access").notNull().default(false),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const activityEntries = pgTable("activity_entries", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  subjectType: text("subject_type").notNull(),
+  subjectId: uuid("subject_id").notNull(),
+  kind: text("kind").notNull(),
+  occurredOn: date("occurred_on").notNull(),
+  title: text("title").notNull(),
+  summary: text("summary").notNull().default(""),
+  details: text("details").notNull().default(""),
+  amount: numeric("amount", money),
+  quantity: numeric("quantity", money),
+  unitPrice: numeric("unit_price", money),
+  paymentMode: text("payment_mode"),
+  inventoryItemId: uuid("inventory_item_id").references(() => inventoryItems.id, { onDelete: "set null" }),
+  invoiceId: uuid("invoice_id").references(() => invoices.id, { onDelete: "set null" }),
+  sourceId: uuid("source_id"),
+  authorId: uuid("author_id").references(() => appUsers.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+});
+
+export const recordNotes = pgTable("record_notes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  subjectType: text("subject_type").notNull(),
+  subjectId: uuid("subject_id").notNull(),
+  body: text("body").notNull(),
+  hidden: boolean("hidden").notNull().default(false),
+  authorId: uuid("author_id").references(() => appUsers.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
 });
 
 export const appSessions = pgTable("app_sessions", {

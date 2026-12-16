@@ -8,6 +8,7 @@ export type AccessRoleRow = {
   name: string;
   slug: string;
   pages: string[];
+  level: number;
   builtIn: boolean;
   employeeCount: number;
 };
@@ -39,6 +40,7 @@ export async function listAccessRoles(): Promise<AccessRoleRow[]> {
     name: role.name,
     slug: role.slug,
     pages: role.pages ?? [],
+    level: role.level,
     builtIn: role.builtIn,
     employeeCount: employees.get(role.id) ?? 0,
   }));
@@ -56,6 +58,7 @@ export async function findAccessRole(id: string) {
     name: role.name,
     slug: role.slug,
     pages: role.pages ?? [],
+    level: role.level,
     builtIn: role.builtIn,
     employeeCount: Number(count?.total ?? 0),
   };

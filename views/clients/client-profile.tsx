@@ -10,6 +10,9 @@ import { useConfirm } from "@/views/shell/confirm";
 import { Badge } from "@/views/ui/badge";
 import { RecordActions } from "@/views/shell/record-actions";
 import { Field, Rows } from "@/views/site/panel";
+import { EntryLog, type ActivityRecord } from "@/views/entries/entry-log";
+import { RecordNotes } from "@/views/notes/record-notes";
+import type { RecordNote } from "@/controllers/notes";
 
 export type ClientProfileData = {
   id: string;
@@ -28,11 +31,15 @@ export function ClientProfile({
   projects,
   assignedIds,
   admin = false,
+  notes = { notes: [], canHide: false, grant: null },
+  records = [],
 }: {
   client: ClientProfileData | null;
   projects: { id: string; name: string; status: string }[];
   assignedIds: string[];
   admin?: boolean;
+  notes?: { notes: RecordNote[]; canHide: boolean; grant: { userId: string; enabled: boolean } | null };
+  records?: ActivityRecord[];
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -130,6 +137,8 @@ export function ClientProfile({
         </div>
       ) : null}
       {notice ? <p className="text-sm text-muted-foreground">{notice}</p> : null}
+      <EntryLog subjectType="client" subjectId={draft.id} entries={records} />
+      <RecordNotes subjectType="client" subjectId={draft.id} notes={notes.notes} canHide={notes.canHide} grant={notes.grant} />
     </PageFrame>
   );
 }

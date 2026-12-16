@@ -20,6 +20,7 @@ describe("role access", () => {
     expect(permissionForPath("/roles")).toBe("roles.manage");
     expect(permissionForPath("/roles/abc")).toBe("roles.manage");
     expect(permissionForPath("/payroll/settlements")).toBe("payroll.read");
+    expect(permissionForPath("/calendar")).toBe("calendar.read");
     expect(permissionForPath("/")).toBe("dashboard.view");
   });
 });

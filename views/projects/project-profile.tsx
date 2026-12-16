@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { addProjectEntry, deleteProjectEntry, updateProject } from "@/controllers/records";
 import type { EntryMaterial } from "@/models/projects";
 import { formatInr } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { EntryLog, type ActivityRecord } from "@/views/entries/entry-log";
+import { RecordNotes } from "@/views/notes/record-notes";
+import type { RecordNote } from "@/controllers/notes";
+import { ProjectCalendarCard, type ProjectScheduleItem } from "@/views/projects/project-calendar-card";
 import { Button } from "@/views/ui/button";
 import { Input } from "@/views/ui/input";
 import { PageFrame } from "@/views/shell/page-frame";
@@ -49,6 +54,10 @@ export function ProjectProfile({
   invoices = [],
   materials = [],
   admin = false,
+  schedule = [],
+  showSchedule = false,
+  notes = { notes: [], canHide: false, grant: null },
+  records = [],
 }: {
   project: ProjectDraft | null;
   clients: { id: string; name: string }[];
@@ -56,6 +65,10 @@ export function ProjectProfile({
   invoices?: ProjectInvoice[];
   materials?: EntryMaterial[];
   admin?: boolean;
+  schedule?: ProjectScheduleItem[];
+  showSchedule?: boolean;
+  notes?: { notes: RecordNote[]; canHide: boolean; grant: { userId: string; enabled: boolean } | null };
+  records?: ActivityRecord[];
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -131,8 +144,12 @@ export function ProjectProfile({
     <PageFrame
       eyebrow="Work"
       title={draft.name || "Project"}
+      width="wide"
       action={editing ? null : <Button type="button" variant="outline" onClick={() => setEditing(true)}>Edit</Button>}
     >
+      <div className={cn("grid items-start gap-5", showSchedule && "lg:grid-cols-[minmax(0,1fr)_22rem]")}>
+      {showSchedule ? <ProjectCalendarCard className="lg:col-start-2 lg:row-start-1" projectId={draft.id} activities={schedule} /> : null}
+      <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
       <Rows>
         <Field label="Name">{editing ? <Input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /> : <p>{draft.name || "—"}</p>}</Field>
         <Field label="Project id">{editing ? <Input value={draft.publicCode} onChange={(event) => setDraft({ ...draft, publicCode: event.target.value.toUpperCase() })} /> : <p>{draft.publicCode || "—"}</p>}</Field>
@@ -323,6 +340,10 @@ export function ProjectProfile({
         </div>
       ) : null}
       {notice ? <p className="text-sm text-muted-foreground">{notice}</p> : null}
+      </div>
+      </div>
+      <EntryLog subjectType="project" subjectId={draft.id} entries={records} />
+      <RecordNotes subjectType="project" subjectId={draft.id} notes={notes.notes} canHide={notes.canHide} grant={notes.grant} />
     </PageFrame>
   );
 }

@@ -40,12 +40,18 @@ function cookieHeader(response: Response) {
     .join("; ");
 }
 
+function resultRows(result: unknown) {
+  return Array.isArray(result) ? result : ((result as { rows?: Array<{ id?: unknown }> }).rows ?? []);
+}
+
 function firstId(result: unknown) {
-  const rows = Array.isArray(result)
-    ? result
-    : ((result as { rows?: Array<{ id?: unknown }> }).rows ?? []);
-  const id = rows[0]?.id;
+  const id = resultRows(result)[0]?.id;
   return typeof id === "string" ? id : "";
+}
+
+async function hasNeonAuthSchema() {
+  const result = await db.execute(sql`select schema_name from information_schema.schemata where schema_name = 'neon_auth' limit 1`);
+  return resultRows(result).length > 0;
 }
 
 async function adminCookie() {
@@ -68,6 +74,7 @@ export async function ensureNeonSuperuser(email: string, password: string) {
       console.error("Superuser login was not created.", created.status, code);
     }
   }
+  if (!(await hasNeonAuthSchema())) return;
   await db.execute(sql`
     update neon_auth."user"
     set role = 'admin', "emailVerified" = true
@@ -79,6 +86,13 @@ export async function syncLoginPassword(email: string, password: string, name: s
   const normalized = email.trim().toLowerCase();
   if (!process.env.NEON_AUTH_BASE_URL) {
     return { ok: false as const, message: "Sign-in is not configured." };
+  }
+  if (!(await hasNeonAuthSchema())) {
+    const created = await authPost("/sign-up/email", { email: normalized, password, name });
+    if (created.ok) return { ok: true as const };
+    const code = await errorCode(created);
+    if (code === "USER_ALREADY_EXISTS" || code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") return { ok: true as const };
+    return { ok: false as const, message: "The login could not be created." };
   }
   const existingId = firstId(
     await db.execute(sql`select id from neon_auth."user" where lower(email) = ${normalized} limit 1`),

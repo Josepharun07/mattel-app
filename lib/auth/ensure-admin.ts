@@ -34,7 +34,7 @@ async function prepareAccessRoles(database: PostgresJsDatabase<typeof schema>) {
   for (const role of builtInAccessRoles) {
     const [existing] = await database.select({ id: schema.accessRoles.id }).from(schema.accessRoles).where(eq(schema.accessRoles.slug, role.slug)).limit(1);
     if (!existing) {
-      await database.insert(schema.accessRoles).values({ name: role.name, slug: role.slug, pages: [...role.pages], builtIn: true });
+      await database.insert(schema.accessRoles).values({ name: role.name, slug: role.slug, pages: [...role.pages], level: role.level, builtIn: true });
     }
   }
 }

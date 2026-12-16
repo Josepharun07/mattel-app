@@ -4,17 +4,18 @@ import type { AccessRole } from "@/lib/settings/appearance";
 const work = officePages.filter((page) => page.group === "Work").map((page) => page.id);
 const people = ["employees"] as const satisfies readonly PageGrant[];
 
-export const builtInAccessRoles: { slug: string; name: string; pages: PageGrant[] }[] = [
-  { slug: "super-admin", name: "Super admin", pages: [...allPageGrants] },
+export const builtInAccessRoles: { slug: string; name: string; level: number; pages: PageGrant[] }[] = [
+  { slug: "super-admin", name: "Super admin", level: 100, pages: [...allPageGrants] },
   {
     slug: "admin",
     name: "Admin",
-    pages: [...work, ...people, "roles", "approvals", "settings.profile", "settings.bank", "settings.branding", "settings.units", "settings.defaults", "settings.appearance"],
+    level: 60,
+    pages: [...work, ...people, "approvals", "settings.profile", "settings.bank", "settings.branding", "settings.units", "settings.defaults", "settings.appearance"],
   },
-  { slug: "owner", name: "Owner", pages: [...allPageGrants] },
-  { slug: "driver", name: "Driver", pages: ["dashboard", "attendance", "equipment"] },
-  { slug: "construction", name: "Construction employee", pages: ["dashboard", "attendance", "projects", "equipment"] },
-  { slug: "agriculture", name: "Agriculture employee", pages: ["dashboard", "attendance"] },
+  { slug: "owner", name: "Owner", level: 80, pages: [...allPageGrants] },
+  { slug: "driver", name: "Driver", level: 20, pages: ["dashboard", "attendance", "equipment", "calendar"] },
+  { slug: "construction", name: "Construction employee", level: 20, pages: ["dashboard", "attendance", "projects", "equipment", "calendar"] },
+  { slug: "agriculture", name: "Agriculture employee", level: 20, pages: ["dashboard", "attendance", "calendar"] },
 ];
 
 export const payrollExemptSlugs = new Set(["super-admin", "owner"]);
@@ -23,10 +24,8 @@ export function knownPage(value: string): value is PageGrant {
   return allPageGrants.includes(value as PageGrant);
 }
 
-export function cleanRolePages(pages: readonly string[], slug?: string) {
-  const next = [...new Set(pages.filter(knownPage))];
-  if (slug === "super-admin" && !next.includes("roles")) next.push("roles");
-  return next;
+export function cleanRolePages(pages: readonly string[]) {
+  return [...new Set(pages.filter(knownPage))];
 }
 
 export function legacyAccountRole(slug: string) {
