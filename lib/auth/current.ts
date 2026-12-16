@@ -68,16 +68,17 @@ export async function getCurrentSession(): Promise<CurrentSession | null> {
           .leftJoin(accessRoles, eq(accessRoles.id, staff.accessRoleId))
           .where(eq(staff.id, staffId))
           .limit(1);
-        pages = person?.pages ?? [];
+        const rolePages = person?.pages ?? [];
+        pages = rolePages;
         level = person?.level ?? 0;
-        if (pages !== "all" && !pages.includes("vehicles")) {
+        if (!rolePages.includes("vehicles")) {
           const [assigned] = await db
             .select({ id: vehicleDrivers.staffId })
             .from(vehicleDrivers)
             .innerJoin(vehicles, eq(vehicles.id, vehicleDrivers.vehicleId))
             .where(and(eq(vehicleDrivers.staffId, staffId), isNull(vehicles.deletedAt)))
             .limit(1);
-          pages = pagesForVehicleAccess(pages, Boolean(assigned));
+          pages = pagesForVehicleAccess(rolePages, Boolean(assigned));
         }
       } catch (error) {
         console.error("Role pages were not loaded.", error);
